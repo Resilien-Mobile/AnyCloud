@@ -1,8 +1,8 @@
-package com.baidaidai.anycloud.data.intelligentlife.api.ocr
+package com.baidaidai.anycloud.data.intelligentprompt.api.ocr
 
 import android.graphics.Bitmap
 import android.util.Log
-import com.baidaidai.anycloud.data.intelligentlife.model.llm.OcrApi
+import com.baidaidai.anycloud.data.intelligentprompt.model.ocr.OcrApi
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.TextRecognizer

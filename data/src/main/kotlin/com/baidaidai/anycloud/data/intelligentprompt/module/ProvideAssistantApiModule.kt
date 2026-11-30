@@ -1,7 +1,7 @@
-package com.baidaidai.anycloud.data.intelligentlife.module
+package com.baidaidai.anycloud.data.intelligentprompt.module
 
-import com.baidaidai.anycloud.data.intelligentlife.api.assistant.AssistantApiLocally
-import com.baidaidai.anycloud.data.intelligentlife.model.llm.AssistantApi
+import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.AssistantApiLocally
+import com.baidaidai.anycloud.data.intelligentprompt.model.assistant.AssistantApi
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

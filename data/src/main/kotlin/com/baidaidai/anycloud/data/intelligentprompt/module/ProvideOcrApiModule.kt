@@ -1,7 +1,7 @@
-package com.baidaidai.anycloud.data.intelligentlife.module
+package com.baidaidai.anycloud.data.intelligentprompt.module
 
-import com.baidaidai.anycloud.data.intelligentlife.api.ocr.OcrApiLocally
-import com.baidaidai.anycloud.data.intelligentlife.model.llm.OcrApi
+import com.baidaidai.anycloud.data.intelligentprompt.api.ocr.OcrApiLocally
+import com.baidaidai.anycloud.data.intelligentprompt.model.ocr.OcrApi
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

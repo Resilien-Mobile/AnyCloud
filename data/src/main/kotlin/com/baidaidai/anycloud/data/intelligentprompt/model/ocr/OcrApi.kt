@@ -1,4 +1,4 @@
-package com.baidaidai.anycloud.data.intelligentlife.model.llm
+package com.baidaidai.anycloud.data.intelligentprompt.model.ocr
 
 import android.graphics.Bitmap
 

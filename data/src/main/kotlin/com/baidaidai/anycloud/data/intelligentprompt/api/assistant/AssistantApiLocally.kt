@@ -1,16 +1,16 @@
-package com.baidaidai.anycloud.data.intelligentlife.api.assistant
+package com.baidaidai.anycloud.data.intelligentprompt.api.assistant
 
 import android.content.Context
 import android.util.Log
 import com.baidaidai.anycloud.core.array.formatAsMultilineString
-import com.baidaidai.anycloud.data.intelligentlife.api.assistant.dto.IntelligentPromptDto
-import com.baidaidai.anycloud.data.intelligentlife.model.llm.AssistantApi
-import com.baidaidai.anycloud.data.intelligentlife.model.llm.IntelligentPrompts
+import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.dto.SceneResponseDto
+import com.baidaidai.anycloud.data.intelligentprompt.model.assistant.AssistantApi
+import com.baidaidai.anycloud.data.intelligentprompt.model.assistant.IntelligentPrompts
 import com.baidaidai.anycloud.domain.fileSystem.gateway.AndroidFileSystemCreateOperatorGateway
 import com.baidaidai.anycloud.domain.fileSystem.gateway.AndroidFileSystemDefaultOperatorGateway
 import com.baidaidai.anycloud.domain.fileSystem.gateway.AndroidFileSystemSearchOperatorGateway
 import com.baidaidai.anycloud.domain.intelligentlife.error.IntelligentLifeError
-import com.baidaidai.anycloud.domain.intelligentlife.model.AssistantJudgeStatus
+import com.baidaidai.anycloud.domain.intelligentlife.model.SemanticScene
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
@@ -45,6 +45,7 @@ class AssistantApiLocally @Inject constructor(
 
     private companion object {
         private const val MODEL_FILE_NAME = "Qwen.litertlm"
+        private const val SCENE_MAX_OUTPUT_TOKEN = 32
         private val thinkBlockRegex = Regex("<think>[\\s\\S]*?</think>", RegexOption.DOT_MATCHES_ALL)
 
         fun stripThinkMarkers(text: String): String =
@@ -58,102 +59,28 @@ class AssistantApiLocally @Inject constructor(
     @Volatile
     private var engine: Engine? = null
 
+    private val sceneJson = Json {
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
+    private val jsonBlockPattern = Regex("""\{[\s\S]*\}""")
+    private val trailingCommaPattern = Regex(""",\s*([}\]])""")
+
     init {
         initializeLlmEngine()
     }
 
     @Synchronized
-    override fun resolveUnmaskedResponse(
+    override fun resolveScene(
         prompt: String
-    ): Result<String, IntelligentLifeError> {
+    ): Result<SemanticScene, IntelligentLifeError> {
 
         if (prompt.isBlank()) {
             return Err(
                 error = IntelligentLifeError(
                     errorMessage = "Prompt required",
                     errorCause = "",
-                    errorCompanion = "Enter some text before requesting a local response."
-                )
-            )
-        }
-
-        if (engine == null) {
-            initializeLlmEngine()
-                .getOrElse { intelligentLifeError ->
-                    return Err(error = intelligentLifeError)
-                }
-        }
-
-        val engine = engine ?: return Err(
-            error = IntelligentLifeError(
-                errorMessage = "Local inference engine unavailable",
-                errorCause = "",
-                errorCompanion = "The local model engine could not be started."
-            )
-        )
-
-        engine.createConversation(
-            conversationConfig = ConversationConfig(
-                systemInstruction = Contents.of(
-                    text = IntelligentPrompts.UNMASKED_DEBUG_INSTRUCTION
-                ),
-                samplerConfig = SamplerConfig(
-                    topK = 1,
-                    topP = 1.0,
-                    temperature = 0.0
-                ),
-                channels = listOf(
-                    element = Channel(
-                        channelName = "thought",
-                        start = "<think>\n",
-                        end = "\n</think>"
-                    )
-                ),
-                thinkingConfig = ThinkingConfig(
-                    enableThinking = false,
-                    thinkingTokenBudget = 0
-                ),
-                maxOutputToken = 128,
-                enableResponseFormat = false
-            )
-        ).use { llmConversation ->
-
-            Log.d(
-                "JSON_SCHEMA",
-                Json.encodeToString(
-                    value = IntelligentPromptDto.getShellCommandSchema()
-                )
-            )
-
-            val conversationMessage = llmConversation.sendMessage(
-                message = Message.user(prompt),
-                maxOutputToken = 128,
-                thinkingConfig = ThinkingConfig(
-                    enableThinking = false,
-                    thinkingTokenBudget = 0
-                )
-            )
-
-            val rawResponseJson = stripThinkMarkers(
-                text = conversationMessage.toString()
-            )
-
-            return Ok(value = rawResponseJson)
-        }
-
-    }
-
-    @Synchronized
-    override fun resolveMaskedResponse(
-        prompt: String
-    ): Result<IntelligentPromptDto, IntelligentLifeError> {
-
-        if (prompt.isBlank()) {
-            return Err(
-                error = IntelligentLifeError(
-                    errorMessage = "Prompt required",
-                    errorCause = "",
-                    errorCompanion = "Enter some text before requesting a local response."
+                    errorCompanion = "Enter some text before requesting a scene classification."
                 )
             )
         }
@@ -169,7 +96,7 @@ class AssistantApiLocally @Inject constructor(
         engine.createConversation(
             conversationConfig = ConversationConfig(
                 systemInstruction = Contents.of(
-                    text = IntelligentPrompts.SYSTEM_INSTRUCTION
+                    text = IntelligentPrompts.SCENE_CLASSIFICATION_INSTRUCTION
                 ),
                 samplerConfig = SamplerConfig(
                     topK = 1,
@@ -187,87 +114,44 @@ class AssistantApiLocally @Inject constructor(
                     enableThinking = false,
                     thinkingTokenBudget = 0
                 ),
-                maxOutputToken = 256,
+                maxOutputToken = SCENE_MAX_OUTPUT_TOKEN,
                 enableResponseFormat = true
             )
         ).use { llmConversation ->
 
-            Log.d(
-                "JSON_SCHEMA",
-                Json.encodeToString(
-                    value = IntelligentPromptDto.getShellCommandSchema()
-                )
-            )
-
             val conversationMessage = llmConversation
                 .sendMessage(
                     message = Message.user(prompt),
-                    maxOutputToken = 256,
+                    maxOutputToken = SCENE_MAX_OUTPUT_TOKEN,
                     thinkingConfig = ThinkingConfig(
                         enableThinking = false,
                         thinkingTokenBudget = 0
                     ),
                     responseFormat = ResponseFormat.json(
-                        Json.encodeToString(
-                            value = IntelligentPromptDto.getShellCommandSchema()
-                        )
+                        GenerationSchema.sceneJson
                     )
                 )
-            val rawResponseJson = stripThinkMarkers(  // 用于保险起见去掉 Thinking 的标志
+            val rawResponseJson = stripThinkMarkers(
                 text = conversationMessage.toString()
             )
 
-            Log.d("AssistantApiLocally", "原始模型输出: $rawResponseJson")
+            Log.d("SceneClassifier", "原始场景输出: $rawResponseJson")
 
-            val intelligentPromptDto = runCatching {
-                Json.decodeFromString<IntelligentPromptDto>(
-                    string = rawResponseJson
-                )
-            }.mapError { throwable ->
-                IntelligentLifeError(
-                    errorMessage = "Invalid model response",
-                    errorCause = throwable.stackTrace.formatAsMultilineString(),
-                    errorCompanion = "The local model returned a response that does not match the expected life event."
-                )
-            }.getOrElse { intelligentLifeError ->
-                return Err(
-                    error = intelligentLifeError
-                )
-            }
+            // 不可解析/枚举外 → BROWSER（宁缺毋滥，直接判 illegal）
+            val sceneName = jsonBlockPattern.find(rawResponseJson)
+                ?.value
+                ?.replace(trailingCommaPattern, "$1")
+                ?.let { jsonBlock ->
+                    kotlin.runCatching {
+                        sceneJson.decodeFromString<SceneResponseDto>(string = jsonBlock).scene
+                    }.getOrNull()
+                }
 
-            when {
-                intelligentPromptDto.intelligentJudgeStatus == AssistantJudgeStatus.ILLEGAL -> {
-                    return Ok(
-                        value = intelligentPromptDto.copy(
-                            brand = null,
-                            number = null,
-                            content = null
-                        )
-                    )
-                }
-                intelligentPromptDto.brand.isNullOrBlank() &&
-                    intelligentPromptDto.number.isNullOrBlank() &&
-                    intelligentPromptDto.content.isNullOrBlank() -> {
-                    return Ok(
-                        value = IntelligentPromptDto(
-                            intelligentJudgeStatus = AssistantJudgeStatus.LEGAL,
-                            lifeType = intelligentPromptDto.lifeType,
-                            brand = null,
-                            number = null,
-                            content = null
-                        )
-                    )
-                }
-                else -> {
-                    return Ok(
-                        value = intelligentPromptDto.copy(
-                            brand = intelligentPromptDto.brand?.trim(),
-                            number = intelligentPromptDto.number?.trim(),
-                            content = intelligentPromptDto.content?.trim()
-                        )
-                    )
-                }
-            }
+            return Ok(
+                value = SemanticScene.entries
+                    .firstOrNull { it.name == sceneName?.trim()?.uppercase() }
+                    ?: SemanticScene.BROWSER
+            )
         }
 
     }
@@ -322,7 +206,7 @@ class AssistantApiLocally @Inject constructor(
                 engineConfig = EngineConfig(
                     modelPath = modelFile.absolutePath,
                     backend = Backend.GPU(),
-                    maxNumTokens = 2048,
+                    maxNumTokens = 4096,
                     cacheDir = cacheDirectory.absolutePath
                 )
             )
@@ -345,7 +229,7 @@ class AssistantApiLocally @Inject constructor(
                 engineConfig = EngineConfig(
                     modelPath = modelFile.absolutePath,
                     backend = Backend.CPU(),
-                    maxNumTokens = 2048,
+                    maxNumTokens = 4096,
                     cacheDir = cacheDirectory.absolutePath
                 )
             )
