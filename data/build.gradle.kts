@@ -47,6 +47,7 @@ dependencies {
     // Locally
     implementation(project(":domain"))
     implementation(project(":core"))
+    implementation(project(":utilities"))
 
     // Test
     testImplementation("io.mockk:mockk:1.14.11")
