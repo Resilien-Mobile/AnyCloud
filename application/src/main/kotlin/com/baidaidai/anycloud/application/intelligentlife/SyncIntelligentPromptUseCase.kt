@@ -3,21 +3,28 @@ package com.baidaidai.anycloud.application.intelligentlife
 import android.Manifest
 import android.graphics.Bitmap
 import androidx.annotation.RequiresPermission
-import com.baidaidai.anycloud.data.intelligentlife.geteway.IntelligentLifeGatewayImpl
+import com.baidaidai.anycloud.data.intelligentprompt.geteway.IntelligentPromptGatewayImpl
 import com.baidaidai.anycloud.data.notification.liveupdate.gateway.LiveUpdateNotificationGatewayImpl
-import com.baidaidai.anycloud.domain.intelligentlife.model.AssistantJudgeStatus
+import com.baidaidai.anycloud.domain.intelligentlife.model.DrinkPrompt
+import com.baidaidai.anycloud.domain.intelligentlife.model.IllegalPrompt
 import com.baidaidai.anycloud.domain.intelligentlife.model.IntelligentPrompt
+import com.baidaidai.anycloud.domain.intelligentlife.model.MeetingPrompt
+import com.baidaidai.anycloud.domain.intelligentlife.model.MoviePrompt
+import com.baidaidai.anycloud.domain.intelligentlife.model.ParcelNumber
+import com.baidaidai.anycloud.domain.intelligentlife.model.ParcelPrompt
+import com.baidaidai.anycloud.domain.intelligentlife.model.PlanePrompt
+import com.baidaidai.anycloud.domain.intelligentlife.model.TrainPrompt
 import com.baidaidai.anycloud.domain.notification.model.LiveUpdateProgressConfig
 import com.github.michaelbull.result.getOrElse
 import javax.inject.Inject
 
 class SyncIntelligentPromptUseCase @Inject constructor(
-    private val intelligentLifeGatewayImpl: IntelligentLifeGatewayImpl,
+    private val intelligentPromptGatewayImpl: IntelligentPromptGatewayImpl,
     private val liveUpdateNotificationGatewayImpl: LiveUpdateNotificationGatewayImpl,
 ) {
 
     /**
-     * MVP 乐观主流程：截图 → OCR → LLM 解析 → Live Update 通知。
+     * 智能生活识别主流程：截图 → OCR → 语义筛选 → 场景处理器编排 → Live Update 通知。
      * 全程假设一切正常；解析失败时按乐观假设静默跳过，不抛出、不返回错误，返回 Unit。
      */
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
@@ -26,7 +33,7 @@ class SyncIntelligentPromptUseCase @Inject constructor(
     ) {
 
         // 乐观假设：解析结果一定拿得到
-        val intelligentPrompt = intelligentLifeGatewayImpl
+        val intelligentPrompt = intelligentPromptGatewayImpl
             .resolveIntelligentPrompt(
                 inputPicture = inputPicture
             )
@@ -41,19 +48,46 @@ class SyncIntelligentPromptUseCase @Inject constructor(
 
     }
 
+    /** 按 sealed 契约穷尽分派，每个类型只格式化自己的字段，杜绝字符串错位。 */
     private fun buildNotificationContent(
         intelligentPrompt: IntelligentPrompt
-    ): String =
-        if (intelligentPrompt.intelligentJudgeStatus == AssistantJudgeStatus.ILLEGAL) {
-            "未识别到明确的生活事项"
-        } else {
-            val detail = listOfNotNull(
-                intelligentPrompt.brand,
-                intelligentPrompt.number,
-                intelligentPrompt.content
-            ).joinToString(" · ")
-            "${intelligentPrompt.lifeType.name}: $detail"
-        }
+    ): String = when (intelligentPrompt) {
+        is IllegalPrompt -> "未识别到明确的生活事项"
+        is MoviePrompt -> "电影: ${listOfNotNull(
+            intelligentPrompt.cinemaName,
+            intelligentPrompt.seats?.joinToString(","),
+            intelligentPrompt.showTime?.let { "${it}开场" }
+        ).joinToString(" · ")}"
+        is TrainPrompt -> "火车: ${listOfNotNull(
+            intelligentPrompt.trainNumber?.let { "车次 $it" },
+            intelligentPrompt.seatAndTime
+        ).joinToString(" · ")}"
+        is PlanePrompt -> "航班: ${listOfNotNull(
+            intelligentPrompt.airline,
+            intelligentPrompt.flightNumber?.let { "航班号 $it" },
+            intelligentPrompt.seatAndTime
+        ).joinToString(" · ")}"
+        is MeetingPrompt -> "会议: ${listOfNotNull(
+            intelligentPrompt.meetingName,
+            intelligentPrompt.meetingCode,
+            intelligentPrompt.agendaAndTime
+        ).joinToString(" · ")}"
+        is DrinkPrompt -> "饮品: ${listOfNotNull(
+            intelligentPrompt.brand.displayLabel,
+            intelligentPrompt.pickupCode?.let { "取餐码 $it" },
+            intelligentPrompt.content
+        ).joinToString(" · ")}"
+        is ParcelPrompt -> "快递: ${listOfNotNull(
+            intelligentPrompt.brand,
+            intelligentPrompt.stage,
+            intelligentPrompt.number?.let { number ->
+                when (number) {
+                    is ParcelNumber.PickupCode -> "取件码 ${number.raw}"
+                    is ParcelNumber.TrackingNo -> "单号 ${number.raw}"
+                }
+            }
+        ).joinToString(" · ")}"
+    }
 
     private fun buildSingleTaskProgressConfig(): LiveUpdateProgressConfig =
         LiveUpdateProgressConfig(
