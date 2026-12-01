@@ -25,6 +25,7 @@ import com.google.ai.edge.litertlm.ConversationConfig
 import com.google.ai.edge.litertlm.Contents
 import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
+import com.google.ai.edge.litertlm.LiteRtLmJniException
 import com.google.ai.edge.litertlm.Message
 import com.google.ai.edge.litertlm.ResponseFormat
 import com.google.ai.edge.litertlm.SamplerConfig
@@ -48,6 +49,30 @@ class AssistantApiLocally @Inject constructor(
         private const val SCENE_MAX_OUTPUT_TOKEN = 32
         private val thinkBlockRegex = Regex("<think>[\\s\\S]*?</think>", RegexOption.DOT_MATCHES_ALL)
 
+        private val conversationConfig = ConversationConfig(
+            systemInstruction = Contents.of(
+                text = IntelligentPrompts.SCENE_CLASSIFICATION_INSTRUCTION
+            ),
+            samplerConfig = SamplerConfig(
+                topK = 1,
+                topP = 1.0,
+                temperature = 0.0
+            ),
+            channels = listOf(
+                element = Channel(
+                    channelName = "thought",
+                    start = "<think>\n",
+                    end = "\n</think>"
+                )
+            ),
+            thinkingConfig = ThinkingConfig(
+                enableThinking = false,
+                thinkingTokenBudget = 0
+            ),
+            maxOutputToken = SCENE_MAX_OUTPUT_TOKEN,
+            enableResponseFormat = true
+        )
+
         fun stripThinkMarkers(text: String): String =
             text
                 .replace(thinkBlockRegex, "")
@@ -66,10 +91,6 @@ class AssistantApiLocally @Inject constructor(
     private val jsonBlockPattern = Regex("""\{[\s\S]*\}""")
     private val trailingCommaPattern = Regex(""",\s*([}\]])""")
 
-    init {
-        initializeLlmEngine()
-    }
-
     @Synchronized
     override fun resolveScene(
         prompt: String
@@ -85,6 +106,26 @@ class AssistantApiLocally @Inject constructor(
             )
         }
 
+        return try {
+
+            resolveModelInference(prompt)
+
+        } catch (e: LiteRtLmJniException) {
+
+            // 后台进程里 GPU（OpenCL）不可用：initialize 阶段可能"假成功"，真正 sendMessage 才抛错。
+            // 此时强制切 CPU 引擎重试一次，保证后台（前台服务）场景也能稳定识别。
+            Log.w("AssistantApiLocally", "GPU 推理失败（OpenCL 不可用），切换到 CPU 后端重试。", e)
+            forceCpuEngine()
+            resolveModelInference(prompt)
+
+        }
+
+    }
+
+    internal fun resolveModelInference(
+        prompt: String
+    ): Result<SemanticScene, IntelligentLifeError> {
+
         if (engine == null) {
             initializeLlmEngine()
                 .getOrElse { intelligentLifeError ->
@@ -93,70 +134,50 @@ class AssistantApiLocally @Inject constructor(
         }
         val engine: Engine = engine!!
 
-        engine.createConversation(
-            conversationConfig = ConversationConfig(
-                systemInstruction = Contents.of(
-                    text = IntelligentPrompts.SCENE_CLASSIFICATION_INSTRUCTION
-                ),
-                samplerConfig = SamplerConfig(
-                    topK = 1,
-                    topP = 1.0,
-                    temperature = 0.0
-                ),
-                channels = listOf(
-                    element = Channel(
-                        channelName = "thought",
-                        start = "<think>\n",
-                        end = "\n</think>"
-                    )
-                ),
-                thinkingConfig = ThinkingConfig(
-                    enableThinking = false,
-                    thinkingTokenBudget = 0
-                ),
-                maxOutputToken = SCENE_MAX_OUTPUT_TOKEN,
-                enableResponseFormat = true
-            )
-        ).use { llmConversation ->
+        engine
+            .createConversation(conversationConfig)
+            .use { llmConversation ->
 
-            val conversationMessage = llmConversation
-                .sendMessage(
-                    message = Message.user(prompt),
-                    maxOutputToken = SCENE_MAX_OUTPUT_TOKEN,
-                    thinkingConfig = ThinkingConfig(
-                        enableThinking = false,
-                        thinkingTokenBudget = 0
-                    ),
-                    responseFormat = ResponseFormat.json(
-                        GenerationSchema.sceneJson
+                val conversationMessage = llmConversation
+                    .sendMessage(
+                        message = Message.user(prompt),
+                        maxOutputToken = SCENE_MAX_OUTPUT_TOKEN,
+                        thinkingConfig = ThinkingConfig(
+                            enableThinking = false,
+                            thinkingTokenBudget = 0
+                        ),
+                        responseFormat = ResponseFormat.json(
+                            GenerationSchema.sceneJson
+                        )
                     )
+
+                val rawResponseJson = stripThinkMarkers(
+                    text = conversationMessage.toString()
                 )
-            val rawResponseJson = stripThinkMarkers(
-                text = conversationMessage.toString()
-            )
 
-            Log.d("SceneClassifier", "原始场景输出: $rawResponseJson")
+                Log.d("SceneClassifier", "原始场景输出: $rawResponseJson")
 
-            // 不可解析/枚举外 → BROWSER（宁缺毋滥，直接判 illegal）
-            val sceneName = jsonBlockPattern.find(rawResponseJson)
-                ?.value
-                ?.replace(trailingCommaPattern, "$1")
-                ?.let { jsonBlock ->
-                    kotlin.runCatching {
-                        sceneJson.decodeFromString<SceneResponseDto>(string = jsonBlock).scene
-                    }.getOrNull()
-                }
+                // 不可解析/枚举外 → BROWSER（宁缺毋滥，直接判 illegal）
+                val sceneName = jsonBlockPattern.find(rawResponseJson)
+                    ?.value
+                    ?.replace(trailingCommaPattern, "$1")
+                    ?.let { jsonBlock ->
+                        kotlin.runCatching {
+                            sceneJson.decodeFromString<SceneResponseDto>(string = jsonBlock).scene
+                        }.getOrNull()
+                    }
 
-            return Ok(
-                value = SemanticScene.entries
-                    .firstOrNull { it.name == sceneName?.trim()?.uppercase() }
-                    ?: SemanticScene.BROWSER
-            )
-        }
+                return Ok(
+                    value = SemanticScene.entries
+                        .firstOrNull { it.name == sceneName?.trim()?.uppercase() }
+                        ?: SemanticScene.BROWSER
+                )
+            }
 
     }
 
 
+    // Engine Area
     @Synchronized
     fun initializeLlmEngine(): Result<Unit, IntelligentLifeError> {
         if (engine != null) {
@@ -242,6 +263,22 @@ class AssistantApiLocally @Inject constructor(
                 errorCompanion = "GPU initialization failed and the CPU fallback could not start."
             )
         }
+
+    internal fun forceCpuEngine() {
+        closeLlmEngine()
+
+        val modelFile = requireExternalModelFile()
+            .getOrElse { return }
+        val cacheDirectory = File(context.cacheDir, "litertlm")
+        check(cacheDirectory.isDirectory || cacheDirectory.mkdirs()) {
+            "无法创建 LiteRT-LM 缓存目录：${cacheDirectory.absolutePath}"
+        }
+
+        initializeCpuEngine(
+            modelFile = modelFile,
+            cacheDirectory = cacheDirectory
+        )
+    }
 
     @Synchronized
     fun closeLlmEngine() {

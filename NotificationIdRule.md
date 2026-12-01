@@ -2,14 +2,24 @@
 
 ## Total Id type list
 
-1. from 100 to 1000
-2. from 1000 to 10000
-3. Above 10000
+1. from 0 to 100
+2. from 100 to 1000
+3. from 1000 to 10000
+4. Above 10000
 ----
+
+### from 0 to 100
+
+作为 Intelligent Prompt 进行智慧生活的字段保留
+
+----
+
 ### from 100 to 1000
 
 作为超级剪贴板保留字段进行后续规划  
 超级剪贴板默认均会开启 Avatar和Live Update
+
+----
 
 ### from 1000 to 9999
 作为ID字段，按照上方的语义索引, 比如：

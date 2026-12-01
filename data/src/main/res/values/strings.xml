@@ -9,6 +9,10 @@
     <string name="anycloud_liveupdate_notification_channel_name">TaskCloud LiveUpdate</string>
     <string name="anycloud_liveupdate_notification_channel_id">6000</string>
 
+    <!-- Intelligent Prompt Notification -->
+    <string name="intelligent_prompt_notification_channel_name">智能识别</string>
+    <string name="intelligent_prompt_notification_channel_id">0</string>
+
     <!-- Notification Properties -->
     <string name="power_cloud_notification_id">54321</string>
 
