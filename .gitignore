@@ -10,6 +10,7 @@
 /app/release
 /app/github
 /.kotlin
+/notificationkit
 
 # LLM
 agents

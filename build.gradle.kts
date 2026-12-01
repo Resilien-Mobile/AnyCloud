@@ -8,4 +8,11 @@ plugins {
 
     // Navigation3 Kotlin Plugin
     alias(libs.plugins.jetbrains.kotlin.serialization) apply false
+    kotlin("jvm") version "2.4.21"
+}
+dependencies {
+    testImplementation(kotlin("test"))
+}
+kotlin {
+    jvmToolchain(8)
 }
