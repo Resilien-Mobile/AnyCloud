@@ -118,9 +118,9 @@ fun IntelligentPromptIntroLayout(
         topBar = {
             IntelligentPromptIntroTopBar(
                 stepText = when (currentPage) {
-                    IntroWelcomeKey -> "1 / 3"
-                    IntroModelKey -> "2 / 3"
-                    else -> "3 / 3"
+                    IntroWelcomeKey -> stringResource(id = R.string.intelligent_prompt_intro_step, 1, 3)
+                    IntroModelKey -> stringResource(id = R.string.intelligent_prompt_intro_step, 2, 3)
+                    else -> stringResource(id = R.string.intelligent_prompt_intro_step, 3, 3)
                 },
                 enabled = !uiState.isImporting,
                 onBack = ::navigateBack

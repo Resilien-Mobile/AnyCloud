@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -63,13 +64,13 @@ fun IntelligentPromptFilterBar(
 
         val type = LifeStyle.entries.getOrNull(index - 1)
         val label = when (type) {
-            null -> "All"
-            LifeStyle.MOVIE -> "Movie"
-            LifeStyle.TRAIN -> "Train"
-            LifeStyle.PLANE -> "Plane"
-            LifeStyle.MEETING -> "Meeting"
-            LifeStyle.DRINK -> "Drink"
-            LifeStyle.PARCEL -> "Parcel"
+            null -> stringResource(id = R.string.intelligent_prompt_type_all)
+            LifeStyle.MOVIE -> stringResource(id = R.string.intelligent_prompt_type_movie)
+            LifeStyle.TRAIN -> stringResource(id = R.string.intelligent_prompt_type_train)
+            LifeStyle.PLANE -> stringResource(id = R.string.intelligent_prompt_type_plane)
+            LifeStyle.MEETING -> stringResource(id = R.string.intelligent_prompt_type_meeting)
+            LifeStyle.DRINK -> stringResource(id = R.string.intelligent_prompt_type_drink)
+            LifeStyle.PARCEL -> stringResource(id = R.string.intelligent_prompt_type_parcel)
         }
         val icon = when (type) {
             null -> null

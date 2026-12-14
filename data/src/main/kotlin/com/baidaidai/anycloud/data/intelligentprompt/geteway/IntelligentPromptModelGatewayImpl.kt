@@ -2,6 +2,7 @@ package com.baidaidai.anycloud.data.intelligentprompt.geteway
 
 import android.content.Context
 import com.baidaidai.anycloud.core.array.formatAsMultilineString
+import com.baidaidai.anycloud.data.R
 import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.AssistantApiLocally
 import com.baidaidai.anycloud.domain.intelligentlife.error.IntelligentLifeError
 import com.baidaidai.anycloud.domain.intelligentlife.gateway.IntelligentPromptModelGateway
@@ -37,11 +38,11 @@ class IntelligentPromptModelGatewayImpl @Inject constructor(
 
             // 临时文件与正式模型放在同一目录，校验通过之前不覆盖现有模型。
             val externalDirectory = requireNotNull(context.getExternalFilesDir(null)) {
-                "The app model directory is unavailable."
+                context.getString(R.string.intelligent_prompt_model_directory_unavailable)
             }
             val modelDirectory = File(externalDirectory, "models")
             check(modelDirectory.isDirectory || modelDirectory.mkdirs()) {
-                "The app model directory could not be created."
+                context.getString(R.string.intelligent_prompt_model_directory_create_failed)
             }
             val temporaryFile = File.createTempFile(
                 "intelligent-prompt-",
@@ -53,7 +54,7 @@ class IntelligentPromptModelGatewayImpl @Inject constructor(
             // 文件选择器返回的地址由 Gateway 转为 Uri，再通过 ContentResolver 读取。
             val uri = modelUri.toUri()
             val inputStream = requireNotNull(context.contentResolver.openInputStream(uri)) {
-                "The selected file could not be opened."
+                context.getString(R.string.intelligent_prompt_model_file_open_failed)
             }
             inputStream.use { input ->
                 temporaryFile.outputStream().use { output ->
@@ -66,7 +67,7 @@ class IntelligentPromptModelGatewayImpl @Inject constructor(
                 input.readNBytes(8)
             }
             require(header.contentEquals("LITERTLM".toByteArray(Charsets.US_ASCII))) {
-                "The selected file is not a LiteRT-LM model."
+                context.getString(R.string.intelligent_prompt_model_file_invalid)
             }
 
             // 复制结束后检查协程是否已取消，避免取消后继续替换正式模型。
@@ -93,9 +94,10 @@ class IntelligentPromptModelGatewayImpl @Inject constructor(
         result.mapError { error ->
 
             IntelligentLifeError(
-                errorMessage = "Model import failed",
+                errorMessage = context.getString(R.string.intelligent_prompt_model_import_failed),
                 errorCause = error.stackTrace.formatAsMultilineString(),
-                errorCompanion = error.message ?: "The selected model could not be imported."
+                errorCompanion = error.message
+                    ?: context.getString(R.string.intelligent_prompt_model_import_failed_description)
             )
 
         }

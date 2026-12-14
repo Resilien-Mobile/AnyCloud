@@ -120,7 +120,7 @@ fun IntelligentPromptScreen(
 
         if (filteredPrompts.isEmpty()) {
             EmptyState(
-                prompt = "No results",
+                prompt = stringResource(id = R.string.intelligent_prompt_no_results),
                 modifier = Modifier.padding(innerPadding)
             )
         } else {

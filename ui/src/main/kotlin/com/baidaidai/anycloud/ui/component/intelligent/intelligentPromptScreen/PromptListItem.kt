@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.baidaidai.anycloud.domain.intelligentlife.model.DrinkBrand
@@ -41,13 +42,13 @@ fun PromptListItem(
 ) {
 
     val title = when (prompt) {
-        is MoviePrompt -> "Movie"
-        is TrainPrompt -> "Train"
-        is PlanePrompt -> "Plane"
-        is MeetingPrompt -> "Meeting"
-        is DrinkPrompt -> "Drink"
-        is ParcelPrompt -> "Parcel"
-        IllegalPrompt -> "Unrecognized"
+        is MoviePrompt -> stringResource(id = R.string.intelligent_prompt_type_movie)
+        is TrainPrompt -> stringResource(id = R.string.intelligent_prompt_type_train)
+        is PlanePrompt -> stringResource(id = R.string.intelligent_prompt_type_plane)
+        is MeetingPrompt -> stringResource(id = R.string.intelligent_prompt_type_meeting)
+        is DrinkPrompt -> stringResource(id = R.string.intelligent_prompt_type_drink)
+        is ParcelPrompt -> stringResource(id = R.string.intelligent_prompt_type_parcel)
+        IllegalPrompt -> stringResource(id = R.string.intelligent_prompt_type_unrecognized)
     }
     val fields = when (prompt) {
         is MoviePrompt -> listOfNotNull(prompt.cinemaName, prompt.seats?.joinToString(), prompt.showTime)

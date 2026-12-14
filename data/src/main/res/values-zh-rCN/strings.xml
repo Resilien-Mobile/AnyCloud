@@ -12,6 +12,12 @@
     <!-- Intelligent Prompt Notification -->
     <string name="intelligent_prompt_notification_channel_name">智能识别</string>
     <string name="intelligent_prompt_notification_channel_id">0</string>
+    <string name="intelligent_prompt_model_import_failed">模型导入失败</string>
+    <string name="intelligent_prompt_model_directory_unavailable">应用的模型目录不可用。</string>
+    <string name="intelligent_prompt_model_directory_create_failed">无法创建应用的模型目录。</string>
+    <string name="intelligent_prompt_model_file_open_failed">无法打开所选文件。</string>
+    <string name="intelligent_prompt_model_file_invalid">所选文件不是 LiteRT-LM 模型。</string>
+    <string name="intelligent_prompt_model_import_failed_description">无法导入所选模型。</string>
 
     <!-- Notification Properties -->
     <string name="power_cloud_notification_id">54321</string>

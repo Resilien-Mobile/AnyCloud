@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.baidaidai.anycloud.data.database.AnyCloudDataBase
 import com.baidaidai.anycloud.data.database.migration.Migration1To2
+import com.baidaidai.anycloud.data.database.migration.Migration2To3
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,7 +26,10 @@ object AnyCloudDataBaseProvider {
             context = context,
             klass = AnyCloudDataBase::class.java,
             name = "AnyCloudDataBase"
-        ).addMigrations(Migration1To2).build()
+        ).addMigrations(
+            Migration1To2,
+            Migration2To3
+        ).build()
     }
 
 }

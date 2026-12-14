@@ -34,7 +34,7 @@ import com.baidaidai.anycloud.data.notification.ongoing.database.OngoingNotifica
 
         // 其他表
     ],
-    version = 2
+    version = 3
 )
 abstract class AnyCloudDataBase: RoomDatabase() {
     abstract fun ongoingNotificationDao(): OngoingNotificationDAO

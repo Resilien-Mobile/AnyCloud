@@ -12,6 +12,12 @@
     <!-- Intelligent Prompt Notification -->
     <string name="intelligent_prompt_notification_channel_name">智能识别</string>
     <string name="intelligent_prompt_notification_channel_id">0</string>
+    <string name="intelligent_prompt_model_import_failed">Model import failed</string>
+    <string name="intelligent_prompt_model_directory_unavailable">The app model directory is unavailable.</string>
+    <string name="intelligent_prompt_model_directory_create_failed">The app model directory could not be created.</string>
+    <string name="intelligent_prompt_model_file_open_failed">The selected file could not be opened.</string>
+    <string name="intelligent_prompt_model_file_invalid">The selected file is not a LiteRT-LM model.</string>
+    <string name="intelligent_prompt_model_import_failed_description">The selected model could not be imported.</string>
 
     <!-- Notification Properties -->
     <string name="power_cloud_notification_id">54321</string>
