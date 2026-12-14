@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.baidaidai.anycloud.domain.intelligentlife.model.DrinkBrand
 import com.baidaidai.anycloud.domain.intelligentlife.model.DrinkCategory
 import com.baidaidai.anycloud.domain.intelligentlife.model.DrinkPrompt
@@ -45,16 +47,38 @@ import com.baidaidai.anycloud.ui.component.intelligent.intelligentPromptScreen.I
 import com.baidaidai.anycloud.ui.R
 import com.baidaidai.anycloud.ui.theme.AnyCloudTheme
 import com.baidaidai.anycloud.ui.theme.getTopAppBarIconButtonColors
+import com.baidaidai.anycloud.ui.viewmodel.intelligent.IntelligentPromptScreenViewModel
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun IntelligentPromptScreen(
     modifier: Modifier = Modifier,
-    intelligentPromptList: List<IntelligentPrompt> = emptyList(),
+    intelligentPromptScreenViewModel: IntelligentPromptScreenViewModel = hiltViewModel(),
     onNavigationButtonClick: () -> Unit = {}
 ) {
 
+    val intelligentPromptList by intelligentPromptScreenViewModel.intelligentPromptList.collectAsState()
     var selectedType by rememberSaveable { mutableStateOf<LifeStyle?>(null) }
+
+    IntelligentPromptScreenContent(
+        intelligentPromptList = intelligentPromptList,
+        selectedType = selectedType,
+        onSelectedTypeChange = { selectedType = it },
+        modifier = modifier,
+        onNavigationButtonClick = onNavigationButtonClick
+    )
+
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun IntelligentPromptScreenContent(
+    intelligentPromptList: List<IntelligentPrompt>,
+    selectedType: LifeStyle?,
+    onSelectedTypeChange: (LifeStyle?) -> Unit,
+    modifier: Modifier = Modifier,
+    onNavigationButtonClick: () -> Unit = {}
+) {
+
     val filteredPrompts = intelligentPromptList
         .filter { intelligentPrompt ->
             when (selectedType) {
@@ -88,7 +112,7 @@ fun IntelligentPromptScreen(
                 )
                 IntelligentPromptFilterBar(
                     selectedType = selectedType,
-                    onSelectedTypeChange = { selectedType = it },
+                    onSelectedTypeChange = onSelectedTypeChange,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
@@ -207,35 +231,37 @@ private fun PromptListItem(
 
 }
 
-// 临时演示数据，接入真实结果后移除。
-internal val sampleIntelligentPromptList: List<IntelligentPrompt> = listOf(
-    MoviePrompt(cinemaName = "万达影城", seats = listOf("5排9座", "5排10座"), showTime = "19:30"),
-    TrainPrompt(trainNumber = "G1234", seatAndTime = "明天 08:30 · 05车12A"),
-    DrinkPrompt(brand = DrinkBrand.Generic(DrinkCategory.COFFEE), pickupCode = "A123", content = "冰美式 · 少冰"),
-    ParcelPrompt(brand = "顺丰", stage = "菜鸟驿站", number = ParcelNumber.PickupCode("5-10-1011")),
-    MeetingPrompt(meetingName = "产品周会", meetingCode = "123 456 789", agendaAndTime = "今天 14:00"),
-    PlanePrompt(airline = "中国国航", flightNumber = "CA1234", seatAndTime = "周五 16:20 · 18A"),
-    MoviePrompt(cinemaName = "百丽宫影城", seats = listOf("8排6座"), showTime = "周六 20:15"),
-    TrainPrompt(trainNumber = "D5682", seatAndTime = "周日 18:45 · 03车08C"),
-    DrinkPrompt(brand = DrinkBrand.Generic(DrinkCategory.MILK_TEA), pickupCode = "B028", content = "茉莉奶茶 · 三分糖"),
-    ParcelPrompt(brand = "圆通", stage = "小区快递柜", number = ParcelNumber.PickupCode("3-2-0678")),
-    MeetingPrompt(meetingName = "设计评审", meetingCode = "832 104 567", agendaAndTime = "明天 15:30"),
-    PlanePrompt(airline = "东方航空", flightNumber = "MU5678", seatAndTime = "下周一 09:10 · 22C"),
-    MoviePrompt(cinemaName = "CGV影城", seats = listOf("6排3座", "6排4座"), showTime = "周日 14:00"),
-    TrainPrompt(trainNumber = "G88", seatAndTime = "下周二 07:15 · 08车02F"),
-    DrinkPrompt(brand = DrinkBrand.Generic(DrinkCategory.FRUIT_TEA), pickupCode = "C056", content = "葡萄果茶 · 常温"),
-    ParcelPrompt(brand = "中通", stage = "妈妈驿站", number = ParcelNumber.TrackingNo("ZT1234567890")),
-    MeetingPrompt(meetingName = "项目复盘", meetingCode = "456 789 012", agendaAndTime = "周四 11:00"),
-    PlanePrompt(airline = "南方航空", flightNumber = "CZ3101", seatAndTime = "下周三 12:40 · 15F")
-)
-
 @PreviewLightDark
 @Composable
 private fun PreviewIntelligentPromptScreen() {
 
+    var selectedType by rememberSaveable { mutableStateOf<LifeStyle?>(null) }
+    val sampleIntelligentPromptList: List<IntelligentPrompt> = listOf(
+        MoviePrompt(cinemaName = "万达影城", seats = listOf("5排9座", "5排10座"), showTime = "19:30"),
+        TrainPrompt(trainNumber = "G1234", seatAndTime = "明天 08:30 · 05车12A"),
+        DrinkPrompt(brand = DrinkBrand.Generic(DrinkCategory.COFFEE), pickupCode = "A123", content = "冰美式 · 少冰"),
+        ParcelPrompt(brand = "顺丰", stage = "菜鸟驿站", number = ParcelNumber.PickupCode("5-10-1011")),
+        MeetingPrompt(meetingName = "产品周会", meetingCode = "123 456 789", agendaAndTime = "今天 14:00"),
+        PlanePrompt(airline = "中国国航", flightNumber = "CA1234", seatAndTime = "周五 16:20 · 18A"),
+        MoviePrompt(cinemaName = "百丽宫影城", seats = listOf("8排6座"), showTime = "周六 20:15"),
+        TrainPrompt(trainNumber = "D5682", seatAndTime = "周日 18:45 · 03车08C"),
+        DrinkPrompt(brand = DrinkBrand.Generic(DrinkCategory.MILK_TEA), pickupCode = "B028", content = "茉莉奶茶 · 三分糖"),
+        ParcelPrompt(brand = "圆通", stage = "小区快递柜", number = ParcelNumber.PickupCode("3-2-0678")),
+        MeetingPrompt(meetingName = "设计评审", meetingCode = "832 104 567", agendaAndTime = "明天 15:30"),
+        PlanePrompt(airline = "东方航空", flightNumber = "MU5678", seatAndTime = "下周一 09:10 · 22C"),
+        MoviePrompt(cinemaName = "CGV影城", seats = listOf("6排3座", "6排4座"), showTime = "周日 14:00"),
+        TrainPrompt(trainNumber = "G88", seatAndTime = "下周二 07:15 · 08车02F"),
+        DrinkPrompt(brand = DrinkBrand.Generic(DrinkCategory.FRUIT_TEA), pickupCode = "C056", content = "葡萄果茶 · 常温"),
+        ParcelPrompt(brand = "中通", stage = "妈妈驿站", number = ParcelNumber.TrackingNo("ZT1234567890")),
+        MeetingPrompt(meetingName = "项目复盘", meetingCode = "456 789 012", agendaAndTime = "周四 11:00"),
+        PlanePrompt(airline = "南方航空", flightNumber = "CZ3101", seatAndTime = "下周三 12:40 · 15F")
+    )
+
     AnyCloudTheme {
-        IntelligentPromptScreen(
-            intelligentPromptList = sampleIntelligentPromptList
+        IntelligentPromptScreenContent(
+            intelligentPromptList = sampleIntelligentPromptList,
+            selectedType = selectedType,
+            onSelectedTypeChange = { selectedType = it }
         )
     }
 

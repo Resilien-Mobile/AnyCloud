@@ -26,7 +26,6 @@ import com.baidaidai.anycloud.ui.component.things.settingScreen.SettingScreenNec
 import com.baidaidai.anycloud.ui.component.things.taskScreen.TaskScreenNecessaryComponents
 import com.baidaidai.anycloud.ui.screen.intelligent.ClipBoardPilotScreen
 import com.baidaidai.anycloud.ui.screen.intelligent.IntelligentPromptScreen
-import com.baidaidai.anycloud.ui.screen.intelligent.sampleIntelligentPromptList
 import com.baidaidai.anycloud.ui.screen.things.HomeScreen
 import com.baidaidai.anycloud.ui.screen.things.PowerScreen
 import com.baidaidai.anycloud.ui.screen.things.SettingScreen
@@ -125,7 +124,6 @@ fun StartScreenContainer() {
 
                     entry<IntelligentPromptNavKey> {
                         IntelligentPromptScreen(
-                            intelligentPromptList = sampleIntelligentPromptList,
                             onNavigationButtonClick = onNavigationButtonClick
                         )
                     }

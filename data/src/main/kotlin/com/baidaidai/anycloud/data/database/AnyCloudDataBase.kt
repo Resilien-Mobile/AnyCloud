@@ -12,6 +12,8 @@ import com.baidaidai.anycloud.data.dailycount.database.DailyCountDao
 import com.baidaidai.anycloud.data.dailycount.database.DailyCountEntity
 import com.baidaidai.anycloud.data.dailytrack.database.DailyTrackDao
 import com.baidaidai.anycloud.data.dailytrack.database.DailyTrackEntity
+import com.baidaidai.anycloud.data.intelligentprompt.database.IntelligentPromptDao
+import com.baidaidai.anycloud.data.intelligentprompt.database.IntelligentPromptEntity
 import com.baidaidai.anycloud.data.notification.liveupdate.database.LiveUpdateNotificationDAO
 import com.baidaidai.anycloud.data.notification.liveupdate.database.LiveUpdateNotificationEntity
 import com.baidaidai.anycloud.data.notification.liveupdate.database.LiveUpdateNotificationPositionEntity
@@ -27,7 +29,8 @@ import com.baidaidai.anycloud.data.notification.ongoing.database.OngoingNotifica
         DailyCountEntity::class,
         PolicyEntity::class,
         GroupEntity::class,
-        LogEntity::class
+        LogEntity::class,
+        IntelligentPromptEntity::class
 
         // 其他表
     ],
@@ -41,6 +44,7 @@ abstract class AnyCloudDataBase: RoomDatabase() {
     abstract fun policyDao(): PolicyDao
     abstract fun groupDao(): GroupDao
     abstract fun logDao(): LogDao
+    abstract fun intelligentPromptDao(): IntelligentPromptDao
 
     //其他DAO
 }
