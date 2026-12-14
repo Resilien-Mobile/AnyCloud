@@ -31,6 +31,7 @@ Market
 | `observe` | 返回 `Flow`，持续观察变化 |
 | `load` | 从本地持久层加载 |
 | `fetch` | 从远端获取 |
+| `import` | 将外部文件导入应用内部使用 |
 | `refresh` | 从 authoritative source 更新本地已有状态 |
 | `sync` | 两边状态同步 |
 | `resolve` | 根据上下文或候选项推导最终结果 |

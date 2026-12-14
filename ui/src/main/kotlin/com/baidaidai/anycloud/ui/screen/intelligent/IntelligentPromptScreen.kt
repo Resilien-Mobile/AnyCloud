@@ -1,5 +1,6 @@
 package com.baidaidai.anycloud.ui.screen.intelligent
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.baidaidai.anycloud.domain.intelligentlife.model.DrinkPrompt
@@ -45,6 +48,7 @@ import com.baidaidai.anycloud.ui.component.intelligent.intelligentPromptScreen.I
 import com.baidaidai.anycloud.ui.component.common.EmptyState
 import com.baidaidai.anycloud.ui.component.intelligent.intelligentPromptScreen.PromptListItem
 import com.baidaidai.anycloud.ui.R
+import com.baidaidai.anycloud.ui.IntelligentPromptIntroActivity
 import com.baidaidai.anycloud.ui.theme.getExpressiveListItemShape
 import com.baidaidai.anycloud.ui.theme.getTopAppBarIconButtonColors
 import com.baidaidai.anycloud.ui.viewmodel.intelligent.IntelligentPromptScreenViewModel
@@ -57,8 +61,22 @@ fun IntelligentPromptScreen(
     onNavigationButtonClick: () -> Unit = {}
 ) {
 
+    // State
     val intelligentPromptList by intelligentPromptScreenViewModel.intelligentPromptList.collectAsState()
     var selectedType by rememberSaveable { mutableStateOf<LifeStyle?>(null) }
+
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        val isSetupCompleted = intelligentPromptScreenViewModel.getIntelligentPromptSetupCompleted()
+        if (!isSetupCompleted) {
+            context.startActivity(
+                Intent(
+                    context,
+                    IntelligentPromptIntroActivity::class.java
+                )
+            )
+        }
+    }
 
     val filteredPrompts = intelligentPromptList
         .filter { record ->
