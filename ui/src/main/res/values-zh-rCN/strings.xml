@@ -87,6 +87,10 @@
     <!-- Cloud Display Setting -->
     <string name="setting_screen_cloud_display_setting_title">切换持续通知样式</string>
     <string name="setting_screen_cloud_display_setting_description">避免 OEM 显示应用名称，而是显示剩余任务数量</string>
+    <string name="setting_screen_notifications_section_title">通知</string>
+    <string name="setting_screen_intelligent_section_title">智能</string>
+    <string name="setting_screen_replay_intro_title">重新体验引导</string>
+    <string name="setting_screen_replay_intro_description">再次查看智能提示引导并导入模型。</string>
 
     <!-- Clipboard Pilot Screen -->
 

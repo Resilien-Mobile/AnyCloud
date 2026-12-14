@@ -87,6 +87,10 @@
     <!-- Cloud Display Setting -->
     <string name="setting_screen_cloud_display_setting_title">Switch Ongoing Style</string>
     <string name="setting_screen_cloud_display_setting_description">Avoid having the OEM display the App Name, but instead show the remaining task quantity</string>
+    <string name="setting_screen_notifications_section_title">Notifications</string>
+    <string name="setting_screen_intelligent_section_title">Intelligent</string>
+    <string name="setting_screen_replay_intro_title">Replay setup</string>
+    <string name="setting_screen_replay_intro_description">Review Intelligent Prompt setup and import a model.</string>
 
     <!-- Clipboard Pilot Screen -->
 
