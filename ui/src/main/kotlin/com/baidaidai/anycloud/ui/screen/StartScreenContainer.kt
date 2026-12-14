@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.baidaidai.anycloud.ui.navigation.things.ClipBoardPilotNavKey
 import com.baidaidai.anycloud.ui.navigation.things.HomeScreenNavKey
+import com.baidaidai.anycloud.ui.navigation.things.IntelligentPromptNavKey
 import com.baidaidai.anycloud.ui.navigation.things.PowerCloudNavKey
 import com.baidaidai.anycloud.ui.navigation.things.SettingScreenNavKey
 import com.baidaidai.anycloud.ui.navigation.things.TaskCloudNavKey
@@ -24,6 +25,8 @@ import com.baidaidai.anycloud.ui.component.things.powerScreen.PowerScreenNecessa
 import com.baidaidai.anycloud.ui.component.things.settingScreen.SettingScreenNecessaryComponents
 import com.baidaidai.anycloud.ui.component.things.taskScreen.TaskScreenNecessaryComponents
 import com.baidaidai.anycloud.ui.screen.intelligent.ClipBoardPilotScreen
+import com.baidaidai.anycloud.ui.screen.intelligent.IntelligentPromptScreen
+import com.baidaidai.anycloud.ui.screen.intelligent.sampleIntelligentPromptList
 import com.baidaidai.anycloud.ui.screen.things.HomeScreen
 import com.baidaidai.anycloud.ui.screen.things.PowerScreen
 import com.baidaidai.anycloud.ui.screen.things.SettingScreen
@@ -61,6 +64,9 @@ fun StartScreenContainer() {
         onNavigationClick = { navigationConfig ->
             navigation.removeLastOrNull()
             navigation.add(navigationConfig.destinationNavKey)
+            if (navigationConfig.destinationNavKey == IntelligentPromptNavKey) {
+                coroutineScope.launch { navigationDrawerState.close() }
+            }
         }
     ){
         Scaffold(
@@ -81,6 +87,7 @@ fun StartScreenContainer() {
                     is ClipBoardPilotNavKey -> ClipBoardPilotScreenNecessaryComponents.ClipBoardPilotScreenTopAppBar(
                         onNavigationButtonClick = onNavigationButtonClick
                     )
+                    is IntelligentPromptNavKey -> Unit
                     else -> HomeScreenNecessaryComponents.HomeScreenTopAppBar(
                         onNavigationButtonClick = onNavigationButtonClick
                     )
@@ -114,6 +121,13 @@ fun StartScreenContainer() {
 
                     entry<ClipBoardPilotNavKey> {
                         ClipBoardPilotScreen(innerPadding)
+                    }
+
+                    entry<IntelligentPromptNavKey> {
+                        IntelligentPromptScreen(
+                            intelligentPromptList = sampleIntelligentPromptList,
+                            onNavigationButtonClick = onNavigationButtonClick
+                        )
                     }
                 }
             )
