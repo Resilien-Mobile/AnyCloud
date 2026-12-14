@@ -2,7 +2,6 @@ package com.baidaidai.anycloud.ui.screen
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -33,7 +32,6 @@ import com.baidaidai.anycloud.ui.screen.things.TaskScreen
 import com.baidaidai.anycloud.ui.viewmodel.navigation.NavigationViewModel
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StartScreenContainer() {
 
@@ -63,9 +61,6 @@ fun StartScreenContainer() {
         onNavigationClick = { navigationConfig ->
             navigation.removeLastOrNull()
             navigation.add(navigationConfig.destinationNavKey)
-            if (navigationConfig.destinationNavKey == IntelligentPromptNavKey) {
-                coroutineScope.launch { navigationDrawerState.close() }
-            }
         }
     ){
         Scaffold(
