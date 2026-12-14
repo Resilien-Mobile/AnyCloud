@@ -1,9 +1,10 @@
 package com.baidaidai.anycloud.data.intelligentprompt.repository
 
 import com.baidaidai.anycloud.data.database.AnyCloudDataBase
-import com.baidaidai.anycloud.data.intelligentprompt.mapper.IntelligentPromptEntityMapper.toIntelligentPrompt
+import com.baidaidai.anycloud.data.intelligentprompt.mapper.IntelligentPromptEntityMapper.toIntelligentPromptRecord
 import com.baidaidai.anycloud.data.intelligentprompt.mapper.IntelligentPromptEntityMapper.toIntelligentPromptEntity
 import com.baidaidai.anycloud.domain.intelligentlife.model.IntelligentPrompt
+import com.baidaidai.anycloud.domain.intelligentlife.model.IntelligentPromptRecord
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -29,17 +30,42 @@ class IntelligentPromptRepositoryImpl @Inject constructor(
 
     }
 
+    // Update
+    suspend fun updateIntelligentPrompt(
+        record: IntelligentPromptRecord
+    ) {
+
+        val intelligentPromptEntity = record.prompt.toIntelligentPromptEntity(
+            unixTimeStamp = record.id
+        )
+        intelligentPromptDao.updateIntelligentPrompt(
+            intelligentPromptEntity = intelligentPromptEntity
+        )
+
+    }
+
     // Read
-    fun observeIntelligentPrompts(): Flow<List<IntelligentPrompt>> {
+    fun observeIntelligentPrompts(): Flow<List<IntelligentPromptRecord>> {
 
         val intelligentPromptEntities = intelligentPromptDao.observeIntelligentPrompts()
         val intelligentPrompts = intelligentPromptEntities.map { entities ->
             entities.map { entity ->
-                entity.toIntelligentPrompt()
+                entity.toIntelligentPromptRecord()
             }
         }
 
         return intelligentPrompts
+
+    }
+
+    // Delete
+    suspend fun deleteIntelligentPrompt(
+        id: Long
+    ) {
+
+        intelligentPromptDao.deleteIntelligentPrompt(
+            unixTimeStamp = id
+        )
 
     }
 

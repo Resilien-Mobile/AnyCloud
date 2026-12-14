@@ -6,6 +6,7 @@ import com.baidaidai.anycloud.domain.intelligentlife.model.DrinkCategory
 import com.baidaidai.anycloud.domain.intelligentlife.model.DrinkPrompt
 import com.baidaidai.anycloud.domain.intelligentlife.model.IllegalPrompt
 import com.baidaidai.anycloud.domain.intelligentlife.model.IntelligentPrompt
+import com.baidaidai.anycloud.domain.intelligentlife.model.IntelligentPromptRecord
 import com.baidaidai.anycloud.domain.intelligentlife.model.KnownDrinkBrand
 import com.baidaidai.anycloud.domain.intelligentlife.model.LifeStyle
 import com.baidaidai.anycloud.domain.intelligentlife.model.MeetingPrompt
@@ -16,6 +17,18 @@ import com.baidaidai.anycloud.domain.intelligentlife.model.PlanePrompt
 import com.baidaidai.anycloud.domain.intelligentlife.model.TrainPrompt
 
 object IntelligentPromptEntityMapper {
+
+    fun IntelligentPromptEntity.toIntelligentPromptRecord(): IntelligentPromptRecord {
+
+        val intelligentPrompt = toIntelligentPrompt()
+        val record = IntelligentPromptRecord(
+            id = unixTimeStamp,
+            prompt = intelligentPrompt
+        )
+
+        return record
+
+    }
 
     fun IntelligentPrompt.toIntelligentPromptEntity(
         unixTimeStamp: Long

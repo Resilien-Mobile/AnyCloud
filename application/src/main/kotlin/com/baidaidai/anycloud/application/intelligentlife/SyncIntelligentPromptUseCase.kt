@@ -6,6 +6,7 @@ import androidx.annotation.RequiresPermission
 import com.baidaidai.anycloud.data.intelligentprompt.geteway.IntelligentPromptGatewayImpl
 import com.baidaidai.anycloud.data.intelligentprompt.repository.IntelligentPromptRepositoryImpl
 import com.baidaidai.anycloud.domain.intelligentlife.gateway.IntelligentPromptNotification
+import com.baidaidai.anycloud.domain.intelligentlife.model.IllegalPrompt
 import com.github.michaelbull.result.getOrElse
 import javax.inject.Inject
 
@@ -27,9 +28,11 @@ class SyncIntelligentPromptUseCase @Inject constructor(
             )
             .getOrElse { return }
 
-        intelligentPromptRepositoryImpl.addIntelligentPrompt(
-            intelligentPrompt = intelligentPrompt
-        )
+        if (intelligentPrompt != IllegalPrompt) {
+            intelligentPromptRepositoryImpl.addIntelligentPrompt(
+                intelligentPrompt = intelligentPrompt
+            )
+        }
 
         intelligentPromptNotification.syncIntelligentPrompt(
             intelligentPrompt = intelligentPrompt

@@ -1,11 +1,14 @@
 package com.baidaidai.anycloud.ui.screen.intelligent
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -14,7 +17,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,6 +28,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -35,6 +42,7 @@ import com.baidaidai.anycloud.domain.intelligentlife.model.ParcelPrompt
 import com.baidaidai.anycloud.domain.intelligentlife.model.PlanePrompt
 import com.baidaidai.anycloud.domain.intelligentlife.model.TrainPrompt
 import com.baidaidai.anycloud.ui.component.intelligent.intelligentPromptScreen.IntelligentPromptFilterBar
+import com.baidaidai.anycloud.ui.component.common.EmptyState
 import com.baidaidai.anycloud.ui.component.intelligent.intelligentPromptScreen.PromptListItem
 import com.baidaidai.anycloud.ui.R
 import com.baidaidai.anycloud.ui.theme.getExpressiveListItemShape
@@ -53,14 +61,14 @@ fun IntelligentPromptScreen(
     var selectedType by rememberSaveable { mutableStateOf<LifeStyle?>(null) }
 
     val filteredPrompts = intelligentPromptList
-        .filter { intelligentPrompt ->
+        .filter { record ->
             when (selectedType) {
-                LifeStyle.MOVIE -> intelligentPrompt is MoviePrompt
-                LifeStyle.TRAIN -> intelligentPrompt is TrainPrompt
-                LifeStyle.PLANE -> intelligentPrompt is PlanePrompt
-                LifeStyle.MEETING -> intelligentPrompt is MeetingPrompt
-                LifeStyle.DRINK -> intelligentPrompt is DrinkPrompt
-                LifeStyle.PARCEL -> intelligentPrompt is ParcelPrompt
+                LifeStyle.MOVIE -> record.prompt is MoviePrompt
+                LifeStyle.TRAIN -> record.prompt is TrainPrompt
+                LifeStyle.PLANE -> record.prompt is PlanePrompt
+                LifeStyle.MEETING -> record.prompt is MeetingPrompt
+                LifeStyle.DRINK -> record.prompt is DrinkPrompt
+                LifeStyle.PARCEL -> record.prompt is ParcelPrompt
                 null -> true
             }
         }
@@ -93,10 +101,9 @@ fun IntelligentPromptScreen(
     ) { innerPadding ->
 
         if (filteredPrompts.isEmpty()) {
-            Text(
-                text = "No results",
-                modifier = Modifier.padding(innerPadding).padding(16.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            EmptyState(
+                prompt = "No results",
+                modifier = Modifier.padding(innerPadding)
             )
         } else {
             LazyColumn(
@@ -112,16 +119,48 @@ fun IntelligentPromptScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                itemsIndexed(items = filteredPrompts) { index, prompt ->
-                    PromptListItem(
-                        prompt = prompt,
-                        modifier = Modifier.clip(
-                            shape = getExpressiveListItemShape(
-                                index = index,
-                                list = filteredPrompts
-                            )
-                        )
+                itemsIndexed(
+                    items = filteredPrompts,
+                    key = { _, record -> record.id }
+                ) { index, record ->
+                    val shape = getExpressiveListItemShape(
+                        index = index,
+                        list = filteredPrompts
                     )
+                    val dismissState = rememberSwipeToDismissBoxState()
+
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        modifier = Modifier.clip(shape = shape),
+                        enableDismissFromStartToEnd = false,
+                        onDismiss = { value ->
+                            if (value == SwipeToDismissBoxValue.EndToStart) {
+                                intelligentPromptScreenViewModel.deleteIntelligentPrompt(
+                                    record = record
+                                )
+                            }
+                        },
+                        backgroundContent = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(color = MaterialTheme.colorScheme.errorContainer)
+                                    .padding(end = 24.dp),
+                                contentAlignment = Alignment.CenterEnd
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.material_symbols_delete),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp),
+                                    tint = MaterialTheme.colorScheme.onErrorContainer
+                                )
+                            }
+                        }
+                    ) {
+                        PromptListItem(
+                            prompt = record.prompt
+                        )
+                    }
                 }
             }
         }
