@@ -21,3 +21,6 @@ data object SettingScreenNavKey : AppNavKey
 @Serializable
 data object ClipBoardPilotNavKey : AppNavKey
 
+@Serializable
+data object IntelligentPromptNavKey : AppNavKey
+

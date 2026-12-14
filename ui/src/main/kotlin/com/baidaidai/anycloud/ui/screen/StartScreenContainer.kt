@@ -2,7 +2,6 @@ package com.baidaidai.anycloud.ui.screen
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
@@ -14,6 +13,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.baidaidai.anycloud.ui.navigation.things.ClipBoardPilotNavKey
 import com.baidaidai.anycloud.ui.navigation.things.HomeScreenNavKey
+import com.baidaidai.anycloud.ui.navigation.things.IntelligentPromptNavKey
 import com.baidaidai.anycloud.ui.navigation.things.PowerCloudNavKey
 import com.baidaidai.anycloud.ui.navigation.things.SettingScreenNavKey
 import com.baidaidai.anycloud.ui.navigation.things.TaskCloudNavKey
@@ -24,6 +24,7 @@ import com.baidaidai.anycloud.ui.component.things.powerScreen.PowerScreenNecessa
 import com.baidaidai.anycloud.ui.component.things.settingScreen.SettingScreenNecessaryComponents
 import com.baidaidai.anycloud.ui.component.things.taskScreen.TaskScreenNecessaryComponents
 import com.baidaidai.anycloud.ui.screen.intelligent.ClipBoardPilotScreen
+import com.baidaidai.anycloud.ui.screen.intelligent.IntelligentPromptScreen
 import com.baidaidai.anycloud.ui.screen.things.HomeScreen
 import com.baidaidai.anycloud.ui.screen.things.PowerScreen
 import com.baidaidai.anycloud.ui.screen.things.SettingScreen
@@ -31,7 +32,6 @@ import com.baidaidai.anycloud.ui.screen.things.TaskScreen
 import com.baidaidai.anycloud.ui.viewmodel.navigation.NavigationViewModel
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StartScreenContainer() {
 
@@ -81,6 +81,7 @@ fun StartScreenContainer() {
                     is ClipBoardPilotNavKey -> ClipBoardPilotScreenNecessaryComponents.ClipBoardPilotScreenTopAppBar(
                         onNavigationButtonClick = onNavigationButtonClick
                     )
+                    is IntelligentPromptNavKey -> Unit
                     else -> HomeScreenNecessaryComponents.HomeScreenTopAppBar(
                         onNavigationButtonClick = onNavigationButtonClick
                     )
@@ -114,6 +115,12 @@ fun StartScreenContainer() {
 
                     entry<ClipBoardPilotNavKey> {
                         ClipBoardPilotScreen(innerPadding)
+                    }
+
+                    entry<IntelligentPromptNavKey> {
+                        IntelligentPromptScreen(
+                            onNavigationButtonClick = onNavigationButtonClick
+                        )
                     }
                 }
             )

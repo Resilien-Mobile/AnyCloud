@@ -22,6 +22,16 @@
     <string name="navigation_drawer_power_cloud">Power Cloud</string>
     <string name="navigation_drawer_setting">设置</string>
     <string name="navigation_drawer_clipboard_pilot">ClipBoard Pilot</string>
+    <string name="navigation_drawer_intelligent_prompt">Intelligent Prompt</string>
+    <string name="intelligent_prompt_no_results">暂无结果</string>
+    <string name="intelligent_prompt_type_all">全部</string>
+    <string name="intelligent_prompt_type_movie">电影</string>
+    <string name="intelligent_prompt_type_train">火车</string>
+    <string name="intelligent_prompt_type_plane">飞机</string>
+    <string name="intelligent_prompt_type_meeting">会议</string>
+    <string name="intelligent_prompt_type_drink">饮品</string>
+    <string name="intelligent_prompt_type_parcel">快递</string>
+    <string name="intelligent_prompt_type_unrecognized">未识别</string>
     <string name="navigation_drawer_power">电源</string>
     <string name="navigation_drawer_upload">上传</string>
     <string name="navigation_drawer_total_day_unit">天</string>
@@ -86,6 +96,10 @@
     <!-- Cloud Display Setting -->
     <string name="setting_screen_cloud_display_setting_title">切换持续通知样式</string>
     <string name="setting_screen_cloud_display_setting_description">避免 OEM 显示应用名称，而是显示剩余任务数量</string>
+    <string name="setting_screen_notifications_section_title">通知</string>
+    <string name="setting_screen_intelligent_section_title">智能</string>
+    <string name="setting_screen_replay_intro_title">重新体验引导</string>
+    <string name="setting_screen_replay_intro_description">再次查看智能提示引导并导入模型。</string>
 
     <!-- Clipboard Pilot Screen -->
 
@@ -182,4 +196,30 @@
     <string name="shizuku_screen_overview_card_title">Shizuku ADB</string>
     <string name="shizuku_screen_overview_card_icon_content_description">Shizuku</string>
     <string name="shizuku_screen_overview_card_description">使用 Shizuku 准备 ClipBoard Pilot 服务。</string>
+    <string name="intelligent_prompt_intro_welcome_title">设置智能提示</string>
+    <string name="intelligent_prompt_intro_welcome_description">导入本地模型，为智能提示做好准备。</string>
+    <string name="intelligent_prompt_intro_model_title">选择模型</string>
+    <string name="intelligent_prompt_intro_model_description">从设备中选择 LiteRT-LM 模型文件。</string>
+    <string name="intelligent_prompt_intro_importing_title">正在导入模型</string>
+    <string name="intelligent_prompt_intro_importing_description">正在复制模型并检查文件格式，可能需要一些时间。</string>
+    <string name="intelligent_prompt_intro_model_ready_title">模型格式检查通过</string>
+    <string name="intelligent_prompt_intro_model_ready_description">模型文件头已通过检查。能否成功推理还取决于模型和设备。</string>
+    <string name="intelligent_prompt_intro_done_title">设置完成</string>
+    <string name="intelligent_prompt_intro_done_description">模型已导入，可用于本地识别。</string>
+    <string name="intelligent_prompt_intro_import_failed">模型导入失败</string>
+    <string name="intelligent_prompt_intro_choose_model">选择模型</string>
+    <string name="intelligent_prompt_intro_next">下一步</string>
+    <string name="intelligent_prompt_intro_finish">完成</string>
+    <string name="intelligent_prompt_intro_ok">确定</string>
+    <string name="intelligent_prompt_intro_back">返回</string>
+    <string name="intelligent_prompt_intro_countdown">%1$d 秒后选择模型</string>
+    <string name="intelligent_prompt_intro_importing_button">正在导入</string>
+    <string name="intelligent_prompt_intro_reselect_model">重新选择模型</string>
+    <string name="intelligent_prompt_intro_model_failed_description">无法导入模型，请检查文件后重试。</string>
+    <string name="intelligent_prompt_intro_summary_recognition_title">识别信息</string>
+    <string name="intelligent_prompt_intro_summary_recognition_description">从图片中识别支持的事件和其他信息。</string>
+    <string name="intelligent_prompt_intro_summary_accuracy_title">核对识别结果</string>
+    <string name="intelligent_prompt_intro_summary_accuracy_description">识别结果可能不准确，请在使用前核对重要内容。</string>
+    <string name="intelligent_prompt_intro_summary_local_title">本地推理</string>
+    <string name="intelligent_prompt_intro_summary_local_description">导入的模型将在你的设备上运行。</string>
 </resources>

@@ -22,6 +22,17 @@
     <string name="navigation_drawer_power_cloud">Power Cloud</string>
     <string name="navigation_drawer_setting">Setting</string>
     <string name="navigation_drawer_clipboard_pilot">ClipBoard Pilot</string>
+    <string name="navigation_drawer_intelligent_prompt">Intelligent Prompt</string>
+    <string name="intelligent_prompt_no_results">No results</string>
+    <string name="intelligent_prompt_type_all">All</string>
+    <string name="intelligent_prompt_type_movie">Movie</string>
+    <string name="intelligent_prompt_type_train">Train</string>
+    <string name="intelligent_prompt_type_plane">Plane</string>
+    <string name="intelligent_prompt_type_meeting">Meeting</string>
+    <string name="intelligent_prompt_type_drink">Drink</string>
+    <string name="intelligent_prompt_type_parcel">Parcel</string>
+    <string name="intelligent_prompt_type_unrecognized">Unrecognized</string>
+    <string name="intelligent_prompt_intro_step" translatable="false">%1$d / %2$d</string>
     <string name="navigation_drawer_power">Power</string>
     <string name="navigation_drawer_upload">Upload</string>
     <string name="navigation_drawer_total_day_unit">天</string>
@@ -86,6 +97,10 @@
     <!-- Cloud Display Setting -->
     <string name="setting_screen_cloud_display_setting_title">Switch Ongoing Style</string>
     <string name="setting_screen_cloud_display_setting_description">Avoid having the OEM display the App Name, but instead show the remaining task quantity</string>
+    <string name="setting_screen_notifications_section_title">Notifications</string>
+    <string name="setting_screen_intelligent_section_title">Intelligent</string>
+    <string name="setting_screen_replay_intro_title">Replay setup</string>
+    <string name="setting_screen_replay_intro_description">Review Intelligent Prompt setup and import a model.</string>
 
     <!-- Clipboard Pilot Screen -->
 
@@ -183,4 +198,30 @@
     <string name="shizuku_screen_overview_card_title">Shizuku ADB</string>
     <string name="shizuku_screen_overview_card_icon_content_description">Shizuku</string>
     <string name="shizuku_screen_overview_card_description">Use Shizuku to prepare the clipboard pilot service.</string>
+    <string name="intelligent_prompt_intro_welcome_title">Set up Intelligent Prompt</string>
+    <string name="intelligent_prompt_intro_welcome_description">Import a local model to prepare Intelligent Prompt.</string>
+    <string name="intelligent_prompt_intro_model_title">Choose a model</string>
+    <string name="intelligent_prompt_intro_model_description">Select a LiteRT-LM model file from your device.</string>
+    <string name="intelligent_prompt_intro_importing_title">Importing model</string>
+    <string name="intelligent_prompt_intro_importing_description">Copying the model and checking its file format. This may take a while.</string>
+    <string name="intelligent_prompt_intro_model_ready_title">Model format checked</string>
+    <string name="intelligent_prompt_intro_model_ready_description">The model header passed validation. Successful inference also depends on the model and your device.</string>
+    <string name="intelligent_prompt_intro_done_title">Setup complete</string>
+    <string name="intelligent_prompt_intro_done_description">Your model has been imported for local recognition.</string>
+    <string name="intelligent_prompt_intro_import_failed">Model import failed</string>
+    <string name="intelligent_prompt_intro_choose_model">Choose model</string>
+    <string name="intelligent_prompt_intro_next">Next</string>
+    <string name="intelligent_prompt_intro_finish">Finish</string>
+    <string name="intelligent_prompt_intro_ok">OK</string>
+    <string name="intelligent_prompt_intro_back">Back</string>
+    <string name="intelligent_prompt_intro_countdown">Choose model in %1$d s</string>
+    <string name="intelligent_prompt_intro_importing_button">Importing</string>
+    <string name="intelligent_prompt_intro_reselect_model">Choose another model</string>
+    <string name="intelligent_prompt_intro_model_failed_description">The model could not be imported. Check the file and try again.</string>
+    <string name="intelligent_prompt_intro_summary_recognition_title">Recognize information</string>
+    <string name="intelligent_prompt_intro_summary_recognition_description">Identify supported events and other details from images.</string>
+    <string name="intelligent_prompt_intro_summary_accuracy_title">Check the results</string>
+    <string name="intelligent_prompt_intro_summary_accuracy_description">Recognition may be inaccurate. Review important details before relying on them.</string>
+    <string name="intelligent_prompt_intro_summary_local_title">Local inference</string>
+    <string name="intelligent_prompt_intro_summary_local_description">The imported model runs on your device.</string>
 </resources>

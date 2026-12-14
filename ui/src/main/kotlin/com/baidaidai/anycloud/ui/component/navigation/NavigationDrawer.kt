@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.baidaidai.anycloud.ui.R
 import com.baidaidai.anycloud.ui.navigation.things.ClipBoardPilotNavKey
 import com.baidaidai.anycloud.ui.navigation.things.HomeScreenNavKey
+import com.baidaidai.anycloud.ui.navigation.things.IntelligentPromptNavKey
 import com.baidaidai.anycloud.ui.navigation.NavigationConfig
 import com.baidaidai.anycloud.ui.navigation.things.PowerCloudNavKey
 import com.baidaidai.anycloud.ui.navigation.things.SettingScreenNavKey
@@ -68,6 +69,11 @@ fun NavigationDrawer(
         ),
     )
     val intelligentNavigationList = listOf(
+        NavigationConfig(
+            destinationName = stringResource(R.string.navigation_drawer_intelligent_prompt),
+            destinationIcon = R.drawable.material_symbols_neurology,
+            destinationNavKey = IntelligentPromptNavKey
+        ),
         NavigationConfig(
             destinationName = stringResource(R.string.navigation_drawer_clipboard_pilot),
             destinationIcon = R.drawable.material_symbols_assistant_navigation,
