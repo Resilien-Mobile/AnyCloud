@@ -18,27 +18,12 @@ import com.baidaidai.anycloud.domain.intelligentlife.model.TrainPrompt
 
 object IntelligentPromptEntityMapper {
 
-    fun IntelligentPromptEntity.toIntelligentPromptRecord(): IntelligentPromptRecord {
-
-        val intelligentPrompt = toIntelligentPrompt()
-        val record = IntelligentPromptRecord(
-            id = unixTimeStamp,
-            prompt = intelligentPrompt
-        )
-
-        return record
-
-    }
-
     fun IntelligentPrompt.toIntelligentPromptEntity(
         unixTimeStamp: Long
-    ): IntelligentPromptEntity {
+    ): IntelligentPromptEntity? {
 
         val entity = when (this) {
-            IllegalPrompt -> IntelligentPromptEntity(
-                unixTimeStamp = unixTimeStamp,
-                promptType = "ILLEGAL"
-            )
+            IllegalPrompt -> null
             is MoviePrompt -> IntelligentPromptEntity(
                 unixTimeStamp = unixTimeStamp,
                 promptType = LifeStyle.MOVIE.name,
@@ -88,7 +73,7 @@ object IntelligentPromptEntityMapper {
 
     }
 
-    fun IntelligentPromptEntity.toIntelligentPrompt(): IntelligentPrompt {
+    fun IntelligentPromptEntity.toIntelligentPromptRecord(): IntelligentPromptRecord {
 
         val intelligentPrompt = when (promptType) {
             "ILLEGAL" -> IllegalPrompt
@@ -156,7 +141,12 @@ object IntelligentPromptEntityMapper {
             else -> error(message = "Unknown Intelligent Prompt type: $promptType")
         }
 
-        return intelligentPrompt
+        val record = IntelligentPromptRecord(
+            id = unixTimeStamp,
+            prompt = intelligentPrompt
+        )
+
+        return record
 
     }
 

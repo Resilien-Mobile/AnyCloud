@@ -23,7 +23,7 @@ class IntelligentPromptRepositoryImpl @Inject constructor(
         val unixTimeStamp = System.currentTimeMillis()
         val intelligentPromptEntity = intelligentPrompt.toIntelligentPromptEntity(
             unixTimeStamp = unixTimeStamp
-        )
+        ) ?: return
         intelligentPromptDao.insertIntelligentPrompt(
             intelligentPromptEntity = intelligentPromptEntity
         )
@@ -37,7 +37,7 @@ class IntelligentPromptRepositoryImpl @Inject constructor(
 
         val intelligentPromptEntity = record.prompt.toIntelligentPromptEntity(
             unixTimeStamp = record.id
-        )
+        ) ?: return
         intelligentPromptDao.updateIntelligentPrompt(
             intelligentPromptEntity = intelligentPromptEntity
         )
