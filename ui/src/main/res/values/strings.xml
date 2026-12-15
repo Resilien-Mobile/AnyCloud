@@ -50,7 +50,16 @@
     <string name="anycloud_intro_background">Allow background activity</string>
     <string name="anycloud_intro_microphone">Microphone</string>
     <string name="anycloud_intro_accessibility">Accessibility service</string>
+    <string name="anycloud_intro_accessibility_service_label">AnyCloud screen capture</string>
     <string name="anycloud_intro_accessibility_description">Optional · Used to quickly capture the screen</string>
+    <string name="anycloud_intro_quick_tile_title">A quicker way</string>
+    <string name="anycloud_intro_quick_tile_description">Accessibility is enabled. Add the shortcut below to Quick Settings to recognize screen content faster.\n\nAdd it now?</string>
+    <string name="anycloud_intro_quick_tile_label">Intelligent Prompt</string>
+    <string name="intelligent_prompt_accessibility_required">Enable the AnyCloud accessibility service, then tap the tile again.</string>
+    <string name="intelligent_prompt_capture_failed">Could not capture the screen.</string>
+    <string name="intelligent_prompt_processing_failed">Processing failed. Please try again.</string>
+    <string name="anycloud_intro_quick_tile_already_added">The tile is already added.</string>
+    <string name="anycloud_intro_quick_tile_add_failed">Could not request the tile. Add it from Quick Settings instead.</string>
     <string name="anycloud_intro_shizuku">Shizuku</string>
     <string name="anycloud_intro_required">Required</string>
     <string name="anycloud_intro_optional">Optional</string>

@@ -87,7 +87,7 @@ fun AnyCloudIntroPermissionsScreen(
             .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
             .any { info ->
                 info.resolveInfo.serviceInfo.packageName == context.packageName &&
-                    info.resolveInfo.serviceInfo.name == "com.baidaidai.anycloud.ui.service.IntelligentPromptAccessibilityService"
+                    info.resolveInfo.serviceInfo.name == "com.baidaidai.anycloud.service.AnyCloudAccessibilityService"
             }
         viewModel.syncPermissionStatus(
             areNotificationsEnabled = areNotificationsEnabled,

@@ -4,12 +4,13 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import com.baidaidai.anycloud.service.IntelligentPromptService
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 
 /**
  * 分享面板入口：接收 SEND/VIEW 的图片 Uri，在临时读权限有效期内把图片内容
- * 落盘为 app 自己的 cache 文件，交给 [IntelligentPromptService]（前台服务）后台处理，
+ * 落盘为 app 自己的 cache 文件，交给 [com.baidaidai.anycloud.service.IntelligentPromptService]（前台服务）后台处理，
  * 然后立即 finish；透明无 UI，不进最近任务，几乎无感知。
  *
  * 真正耗时（OCR + LLM 推理 + 通知）全部在前台服务里完成（保证 GPU 可用），
