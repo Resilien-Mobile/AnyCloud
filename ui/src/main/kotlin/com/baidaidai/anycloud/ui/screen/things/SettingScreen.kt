@@ -143,7 +143,7 @@ fun SettingScreen(
                     context.startActivity(
                         Intent().setClassName(
                             context,
-                            "com.baidaidai.anycloud.AnyCloudIntroActivity"
+                            "com.baidaidai.anycloud.IntroActivity"
                         )
                     )
                 }
