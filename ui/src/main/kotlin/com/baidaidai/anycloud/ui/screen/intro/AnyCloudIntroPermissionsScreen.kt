@@ -1,12 +1,14 @@
 package com.baidaidai.anycloud.ui.screen.intro
 
 import android.Manifest
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.accessibility.AccessibilityManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -80,10 +82,18 @@ fun AnyCloudIntroPermissionsScreen(
         ) == PackageManager.PERMISSION_GRANTED
         val powerManager = context.getSystemService(PowerManager::class.java)
         val isBatteryUnrestricted = powerManager.isIgnoringBatteryOptimizations(context.packageName)
+        val accessibilityManager = context.getSystemService(AccessibilityManager::class.java)
+        val isScreenshotAccessibilityEnabled = accessibilityManager
+            .getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
+            .any { info ->
+                info.resolveInfo.serviceInfo.packageName == context.packageName &&
+                    info.resolveInfo.serviceInfo.name == "com.baidaidai.anycloud.ui.service.IntelligentPromptAccessibilityService"
+            }
         viewModel.syncPermissionStatus(
             areNotificationsEnabled = areNotificationsEnabled,
             isMicrophoneGranted = isMicrophoneGranted,
-            isBatteryUnrestricted = isBatteryUnrestricted
+            isBatteryUnrestricted = isBatteryUnrestricted,
+            isScreenshotAccessibilityEnabled = isScreenshotAccessibilityEnabled
         )
 
     }
@@ -123,6 +133,7 @@ fun AnyCloudIntroPermissionsScreen(
         R.drawable.material_symbols_notification_settings,
         R.drawable.material_symbols_battery_profile,
         R.drawable.material_symbols_mic,
+        R.drawable.material_symbols_add_a_photo,
         R.drawable.material_shizuku_icon
     )
 
@@ -213,13 +224,27 @@ fun AnyCloudIntroPermissionsScreen(
         )
         VerticalSpacer(height = 2.dp)
         IntroPermissionRow(
+            title = stringResource(id = R.string.anycloud_intro_accessibility),
+            description = stringResource(id = R.string.anycloud_intro_accessibility_description),
+            icon = permissionIcons[3],
+            shape = getExpressiveListItemShape(
+                index = 3,
+                list = permissionIcons
+            ),
+            isGranted = uiState.isScreenshotAccessibilityEnabled,
+            onClick = {
+                context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+        )
+        VerticalSpacer(height = 2.dp)
+        IntroPermissionRow(
             title = stringResource(id = R.string.anycloud_intro_shizuku),
             description = stringResource(
                 id = if (shizukuStatus == ShizukuStatus.UNAVAILABLE) R.string.anycloud_intro_shizuku_unavailable else R.string.anycloud_intro_shizuku_description
             ),
-            icon = permissionIcons[3],
+            icon = permissionIcons[4],
             shape = getExpressiveListItemShape(
-                index = 3,
+                index = 4,
                 list = permissionIcons
             ),
             isGranted = shizukuStatus == ShizukuStatus.AUTHORIZED,
