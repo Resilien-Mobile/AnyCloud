@@ -63,9 +63,11 @@ import com.baidaidai.anycloud.ui.component.intro.IntroFloatingIcons
 import com.baidaidai.anycloud.ui.navigation.intro.AnyCloudIntroFeaturesNavKey
 import com.baidaidai.anycloud.ui.navigation.intro.AnyCloudIntroFinishNavKey
 import com.baidaidai.anycloud.ui.navigation.intro.AnyCloudIntroPermissionsNavKey
+import com.baidaidai.anycloud.ui.navigation.intro.AnyCloudIntroQuickTileNavKey
 import com.baidaidai.anycloud.ui.navigation.intro.AnyCloudIntroWelcomeNavKey
 import com.baidaidai.anycloud.ui.screen.intro.AnyCloudIntroWelcomeScreen
 import com.baidaidai.anycloud.ui.screen.intro.AnyCloudIntroPermissionsScreen
+import com.baidaidai.anycloud.ui.screen.intro.AnyCloudIntroQuickTileScreen
 import com.baidaidai.anycloud.ui.viewmodel.intro.IntroPermissionsScreenViewModel
 
 @Composable
@@ -164,7 +166,14 @@ fun AnyCloudIntroLayout(
                             onClick = {
                                 when (currentPage) {
                                     AnyCloudIntroFeaturesNavKey -> backStack.add(element = AnyCloudIntroPermissionsNavKey)
-                                    AnyCloudIntroPermissionsNavKey -> backStack.add(element = AnyCloudIntroFinishNavKey)
+                                    AnyCloudIntroPermissionsNavKey -> backStack.add(
+                                        element = if (introPermissionScreenUiState.isScreenshotAccessibilityEnabled) {
+                                            AnyCloudIntroQuickTileNavKey
+                                        } else {
+                                            AnyCloudIntroFinishNavKey
+                                        }
+                                    )
+                                    AnyCloudIntroQuickTileNavKey -> backStack.add(element = AnyCloudIntroFinishNavKey)
                                     AnyCloudIntroFinishNavKey -> {
                                         introPermissionScreenViewModel.completeIntro()
                                         context.startActivity(
@@ -264,6 +273,18 @@ fun AnyCloudIntroLayout(
                                         .widthIn(max = 608.dp)
                                         .fillMaxSize(),
                                     cloudModifier = cloudModifier
+                                )
+                            }
+                        }
+                        entry<AnyCloudIntroQuickTileNavKey> {
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                AnyCloudIntroQuickTileScreen(
+                                    modifier = Modifier
+                                        .widthIn(max = 608.dp)
+                                        .fillMaxSize()
                                 )
                             }
                         }

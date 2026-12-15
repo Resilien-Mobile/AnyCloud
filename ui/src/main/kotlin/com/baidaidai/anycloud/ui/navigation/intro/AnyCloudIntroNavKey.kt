@@ -15,4 +15,7 @@ data object AnyCloudIntroFeaturesNavKey : AnyCloudIntroNavKey
 data object AnyCloudIntroPermissionsNavKey : AnyCloudIntroNavKey
 
 @Serializable
+data object AnyCloudIntroQuickTileNavKey : AnyCloudIntroNavKey
+
+@Serializable
 data object AnyCloudIntroFinishNavKey : AnyCloudIntroNavKey

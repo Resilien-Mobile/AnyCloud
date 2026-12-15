@@ -18,7 +18,8 @@ import kotlinx.coroutines.launch
 data class IntroPermissionsScreenUiState(
     val areNotificationsEnabled: Boolean = false,
     val isMicrophoneGranted: Boolean = false,
-    val isBatteryUnrestricted: Boolean = false
+    val isBatteryUnrestricted: Boolean = false,
+    val isScreenshotAccessibilityEnabled: Boolean = false
 )
 
 @HiltViewModel
@@ -41,14 +42,16 @@ class IntroPermissionsScreenViewModel @Inject constructor(
     fun syncPermissionStatus(
         areNotificationsEnabled: Boolean,
         isMicrophoneGranted: Boolean,
-        isBatteryUnrestricted: Boolean
+        isBatteryUnrestricted: Boolean,
+        isScreenshotAccessibilityEnabled: Boolean
     ) {
 
         _uiState.update { state ->
             state.copy(
                 areNotificationsEnabled = areNotificationsEnabled,
                 isMicrophoneGranted = isMicrophoneGranted,
-                isBatteryUnrestricted = isBatteryUnrestricted
+                isBatteryUnrestricted = isBatteryUnrestricted,
+                isScreenshotAccessibilityEnabled = isScreenshotAccessibilityEnabled
             )
         }
 
