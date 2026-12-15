@@ -20,6 +20,7 @@ class SettingRepositoryImpl @Inject constructor(
     private val ongoingStyleEnabledKey = "is_ongoing_style_enabled"
     private val clipboardListeningEnabledKey = "is_clipboard_listening_enabled"
     private val intelligentPromptSetupCompletedKey = "is_intelligent_prompt_setup_completed"
+    private val anyCloudIntroCompletedKey = "is_anycloud_intro_completed"
     private val isOngoingStyleEnabledFlow = MutableStateFlow(
         sharedPreferences.getBoolean(
             ongoingStyleEnabledKey,
@@ -54,6 +55,16 @@ class SettingRepositoryImpl @Inject constructor(
 
     }
 
+    fun getAnyCloudIntroCompleted(): Boolean {
+
+        val isCompleted = sharedPreferences.getBoolean(
+            anyCloudIntroCompletedKey,
+            false
+        )
+        return isCompleted
+
+    }
+
     fun syncOngoingStyleEnabled(
         isEnabled: Boolean
     ) {
@@ -80,6 +91,16 @@ class SettingRepositoryImpl @Inject constructor(
 
         sharedPreferences.edit {
             putBoolean(intelligentPromptSetupCompletedKey, isCompleted)
+        }
+
+    }
+
+    fun syncAnyCloudIntroCompleted(
+        isCompleted: Boolean
+    ) {
+
+        sharedPreferences.edit {
+            putBoolean(anyCloudIntroCompletedKey, isCompleted)
         }
 
     }
