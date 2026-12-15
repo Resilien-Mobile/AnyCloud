@@ -3,6 +3,7 @@ package com.baidaidai.anycloud
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -11,6 +12,7 @@ import com.baidaidai.anycloud.application.clipboard.ObserveClipboardContentUseCa
 import com.baidaidai.anycloud.application.clipboard.ParseClipboardUseCase
 import com.baidaidai.anycloud.application.intelligentlife.SyncIntelligentPromptUseCase
 import com.baidaidai.anycloud.application.setting.SyncClipboardListeningEnabledUseCase
+import com.baidaidai.anycloud.application.setting.GetAnyCloudIntroCompletedUseCase
 import com.baidaidai.anycloud.ui.screen.StartScreenContainer
 import com.baidaidai.anycloud.ui.theme.AnyCloudTheme
 import dagger.Lazy
@@ -57,8 +59,23 @@ class AnyCloudApplication : Application() {
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    @Inject
+    lateinit var getAnyCloudIntroCompletedUseCase: GetAnyCloudIntroCompletedUseCase
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (!getAnyCloudIntroCompletedUseCase()) {
+            startActivity(
+                Intent(
+                    this,
+                    IntroActivity::class.java
+                )
+            )
+            finish()
+            return
+        }
+
         enableEdgeToEdge()
         setContent {
             AnyCloudTheme {
