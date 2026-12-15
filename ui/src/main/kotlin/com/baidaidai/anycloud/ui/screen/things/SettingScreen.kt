@@ -116,5 +116,38 @@ fun SettingScreen(
                 }
         )
 
+        VerticalSpacer(height = 12.dp)
+        Text(
+            text = stringResource(id = R.string.setting_screen_general_section_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(vertical = 6.dp)
+        )
+        ListItem(
+            leadingContent = {
+                Icon(
+                    painter = painterResource(id = R.drawable.material_symbols_replay),
+                    contentDescription = null
+                )
+            },
+            headlineContent = {
+                Text(text = stringResource(id = R.string.setting_screen_replay_app_intro_title))
+            },
+            supportingContent = {
+                Text(text = stringResource(id = R.string.setting_screen_replay_app_intro_description))
+            },
+            colors = getListItemColors(),
+            modifier = Modifier
+                .clip(shape = RoundedCornerShape(size = 16.dp))
+                .clickable {
+                    context.startActivity(
+                        Intent().setClassName(
+                            context,
+                            "com.baidaidai.anycloud.AnyCloudIntroActivity"
+                        )
+                    )
+                }
+        )
+
     }
 }
