@@ -4,7 +4,7 @@ import com.baidaidai.anycloud.domain.intelligentlife.error.IntelligentLifeError
 import com.baidaidai.anycloud.domain.intelligentlife.model.SemanticScene
 import com.github.michaelbull.result.Result
 
-/** 推理均为同步调用，应在后台线程执行。 */
+/** 推理可能耗时，调用方应使用协程。 */
 interface AssistantApi {
 
     /**
@@ -12,7 +12,7 @@ interface AssistantApi {
      * 多重语义或无可识别事项 → [SemanticScene.BROWSER]；
      * 输出不可解析时同样兜底为 BROWSER（宁缺毋滥）。
      */
-    fun resolveScene(
+    suspend fun resolveScene(
         prompt: String
     ): Result<SemanticScene, IntelligentLifeError>
 

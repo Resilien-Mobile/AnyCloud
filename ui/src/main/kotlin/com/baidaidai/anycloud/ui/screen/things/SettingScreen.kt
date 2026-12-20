@@ -27,6 +27,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.baidaidai.anycloud.ui.R
 import com.baidaidai.anycloud.ui.IntelligentPromptIntroActivity
 import com.baidaidai.anycloud.ui.component.common.VerticalSpacer
+import com.baidaidai.anycloud.ui.component.things.settingScreen.AssistantSettingsGroup
 import com.baidaidai.anycloud.ui.theme.getListItemColors
 import com.baidaidai.anycloud.ui.viewmodel.things.SettingScreenViewModel
 
@@ -36,9 +37,9 @@ fun SettingScreen(
     modifier: Modifier = Modifier,
     settingScreenViewModel: SettingScreenViewModel = hiltViewModel()
 ){
-    val isOngoingStyleEnabled by settingScreenViewModel
-        .isOngoingStyleEnabled
-        .collectAsState()
+    val settingScreenUiState by settingScreenViewModel.startScreenUiState.collectAsState()
+    val isOngoingStyleEnabled by settingScreenViewModel.isOngoingStyleEnabled.collectAsState()
+    val assistantSelection by settingScreenViewModel.assistantProviderConfig.collectAsState()
     val context = LocalContext.current
 
     Column(
@@ -49,7 +50,7 @@ fun SettingScreen(
             .padding(horizontal = 16.dp)
     ) {
 
-        // Cloud Display Setting
+        // 通知设置
         Text(
             text = stringResource(id = R.string.setting_screen_notifications_section_title),
             style = MaterialTheme.typography.labelLarge,
@@ -83,6 +84,7 @@ fun SettingScreen(
             modifier = Modifier.clip(RoundedCornerShape(16.dp))
         )
 
+        // 智能设置
         VerticalSpacer(height = 12.dp)
         Text(
             text = stringResource(id = R.string.setting_screen_intelligent_section_title),
@@ -90,6 +92,44 @@ fun SettingScreen(
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(vertical = 6.dp)
         )
+        val currentAssistantSelection = assistantSelection
+        if (currentAssistantSelection != null) {
+            AssistantSettingsGroup(
+                assistantProvider = currentAssistantSelection.assistantProvider,
+                savedApiKey = currentAssistantSelection.apiKey,
+                settingScreenUiState = settingScreenUiState,
+                onAssistantProviderSelected = { selectedAssistantProvider ->
+                    settingScreenViewModel.syncAssistantProvider(
+                        provider = selectedAssistantProvider
+                    )
+                },
+                onApiKeySubmit = { apiKey, onComplete ->
+                    settingScreenViewModel.syncAssistantApiKey(
+                        provider = currentAssistantSelection.assistantProvider,
+                        apiKey = apiKey,
+                        onComplete = onComplete
+                    )
+                },
+                onMenuExpandedChange = { isExpanded ->
+                    settingScreenViewModel.syncMenuExpanded(
+                        isExpanded = isExpanded
+                    )
+                },
+                onApiKeyFocusedChange = { isFocused ->
+                    settingScreenViewModel.syncApiKeyFocused(
+                        isFocused = isFocused
+                    )
+                },
+                onApiKeyVisibleChange = { isVisible ->
+                    settingScreenViewModel.syncApiKeyVisible(
+                        isVisible = isVisible
+                    )
+                }
+            )
+        }
+
+        VerticalSpacer(height = 12.dp)
+
         ListItem(
             leadingContent = {
                 Icon(
@@ -116,6 +156,7 @@ fun SettingScreen(
                 }
         )
 
+        // 通用设置
         VerticalSpacer(height = 12.dp)
         Text(
             text = stringResource(id = R.string.setting_screen_general_section_title),

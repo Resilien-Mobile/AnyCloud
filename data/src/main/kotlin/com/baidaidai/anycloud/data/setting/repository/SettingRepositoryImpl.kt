@@ -1,6 +1,7 @@
 package com.baidaidai.anycloud.data.setting.repository
 
 import android.content.Context
+import com.baidaidai.anycloud.domain.intelligentlife.model.AssistantProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +22,7 @@ class SettingRepositoryImpl @Inject constructor(
     private val clipboardListeningEnabledKey = "is_clipboard_listening_enabled"
     private val intelligentPromptSetupCompletedKey = "is_intelligent_prompt_setup_completed"
     private val anyCloudIntroCompletedKey = "is_anycloud_intro_completed"
+    private val assistantProviderKey = "assistant_provider"
     private val isOngoingStyleEnabledFlow = MutableStateFlow(
         sharedPreferences.getBoolean(
             ongoingStyleEnabledKey,
@@ -33,6 +35,42 @@ class SettingRepositoryImpl @Inject constructor(
             false
         )
     )
+    private val assistantProviderFlow = MutableStateFlow(
+        sharedPreferences.getString(
+            assistantProviderKey,
+            AssistantProvider.LOCALLY.name
+        ).let { providerName ->
+            AssistantProvider
+                .entries
+                .firstOrNull { provider ->
+                    provider.name == providerName
+                } ?: AssistantProvider.LOCALLY
+        }
+    )
+
+    fun observeAssistantProvider(): Flow<AssistantProvider> {
+
+        return assistantProviderFlow.asStateFlow()
+
+    }
+
+    fun getAssistantProvider(): AssistantProvider {
+
+        return assistantProviderFlow.value
+
+    }
+
+    fun syncAssistantProvider(
+        provider: AssistantProvider
+    ) {
+
+        assistantProviderFlow.value = provider
+        sharedPreferences.edit {
+            putString(assistantProviderKey, provider.name)
+        }
+
+    }
+
     fun observeOngoingStyleEnabled(): Flow<Boolean> {
         val ongoingStyleEnabledFlow = isOngoingStyleEnabledFlow.asStateFlow()
 

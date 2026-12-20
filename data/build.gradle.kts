@@ -23,6 +23,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.ui.tooling.preview)
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 
@@ -62,6 +63,7 @@ dependencies {
 
     // Result
     implementation("com.michael-bull.kotlin-result:kotlin-result:2.3.1")
+    implementation("com.michael-bull.kotlin-result:kotlin-result-coroutines:2.3.1")
 
     // ONNX Runtime 由 Sherpa.aar 内置提供（1.28.2），无需 maven 依赖。
     // 待 PP-OCR adapter 回归（ppocr.aar 需要 ai.onnxruntime Java API）时再补：

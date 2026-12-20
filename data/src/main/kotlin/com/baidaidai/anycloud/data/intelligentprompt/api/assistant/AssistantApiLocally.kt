@@ -91,8 +91,12 @@ class AssistantApiLocally @Inject constructor(
     private val jsonBlockPattern = Regex("""\{[\s\S]*\}""")
     private val trailingCommaPattern = Regex(""",\s*([}\]])""")
 
+    override suspend fun resolveScene(
+        prompt: String
+    ): Result<SemanticScene, IntelligentLifeError> = resolveSceneSynchronized(prompt)
+
     @Synchronized
-    override fun resolveScene(
+    private fun resolveSceneSynchronized(
         prompt: String
     ): Result<SemanticScene, IntelligentLifeError> {
 
