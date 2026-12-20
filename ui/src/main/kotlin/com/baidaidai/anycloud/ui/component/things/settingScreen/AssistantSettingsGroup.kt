@@ -1,22 +1,30 @@
 package com.baidaidai.anycloud.ui.component.things.settingScreen
 
 import androidx.collection.intListOf
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorPosition
@@ -28,8 +36,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
@@ -62,7 +70,7 @@ fun AssistantSettingsGroup(
     savedApiKey: String?,
     settingScreenUiState: SettingScreenUiState,
     onAssistantProviderSelected: (AssistantProvider) -> Unit,
-    onApiKeySubmit: (String) -> Unit,
+    onApiKeySubmit: (String, () -> Unit) -> Unit,
     onMenuExpandedChange: (Boolean) -> Unit,
     onApiKeyFocusedChange: (Boolean) -> Unit,
     onApiKeyVisibleChange: (Boolean) -> Unit,
@@ -71,6 +79,7 @@ fun AssistantSettingsGroup(
 
     // 密钥草稿
     var apiKey by remember(assistantProvider) { mutableStateOf(savedApiKey.orEmpty()) }
+    var submittedApiKey by remember(assistantProvider) { mutableStateOf(savedApiKey.orEmpty()) }
 
     // 测量与菜单定位
     var providerHeight by remember { mutableIntStateOf(0) }
@@ -184,112 +193,125 @@ fun AssistantSettingsGroup(
         }
 
         // 密钥输入
-        if (assistantProvider != AssistantProvider.LOCALLY) {
-            VerticalSpacer(height = 2.dp)
+        AnimatedVisibility(
+            visible = assistantProvider != AssistantProvider.LOCALLY,
+            enter = expandVertically(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                expandFrom = Alignment.Top
+            ) + fadeIn(),
+            exit = shrinkVertically(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                shrinkTowards = Alignment.Top
+            ) + fadeOut()
+        ) {
+            Column {
+                VerticalSpacer(height = 2.dp)
 
-            BasicTextField(
-                value = if (settingScreenUiState.isApiKeyFocused || settingScreenUiState.isApiKeyVisible) apiKey else "",
-                onValueChange = { value ->
-                    apiKey = value
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = providerHeightDp)
-                    .clip(
-                        shape = getExpressiveListItemShape(
-                            position = ExpressiveListItemPosition.LAST
+                Column(
+                    modifier = Modifier
+                        .clip(
+                            shape = getExpressiveListItemShape(
+                                position = ExpressiveListItemPosition.LAST
+                            )
                         )
+                        .background(color = getListItemColors().containerColor)
+                ) {
+                    BasicTextField(
+                        value = if (settingScreenUiState.isApiKeyFocused || settingScreenUiState.isApiKeyVisible) apiKey else "",
+                        onValueChange = { value ->
+                            apiKey = value
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = providerHeightDp)
+                            .onFocusChanged { focusState ->
+                                onApiKeyFocusedChange(focusState.isFocused)
+                            }
+                            .semantics {
+                                contentDescription = apiKeyDescription
+                            },
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
+                        singleLine = true,
+                        visualTransformation = if (settingScreenUiState.isApiKeyVisible) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { focusManager.clearFocus() }
+                        ),
+                        decorationBox = { innerTextField ->
+                            ListItem(
+                                headlineContent = {
+                                    Box {
+                                        if ((!settingScreenUiState.isApiKeyFocused && !settingScreenUiState.isApiKeyVisible) || apiKey.isEmpty()) {
+                                            Text(
+                                                text = stringResource(
+                                                    id = if (assistantProvider == AssistantProvider.DEEP_SEEK) {
+                                                        R.string.setting_screen_deepseek_api_key_placeholder
+                                                    } else {
+                                                        R.string.setting_screen_openai_api_key_placeholder
+                                                    }
+                                                ),
+                                                style = MaterialTheme.typography.bodyLarge,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
+                                },
+                                colors = getListItemColors()
+                            )
+                        }
                     )
-                    .onFocusChanged { focusState ->
-                        onApiKeyFocusedChange(focusState.isFocused)
-                    }
-                    .semantics {
-                        contentDescription = apiKeyDescription
-                    },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
-                singleLine = true,
-                visualTransformation = if (settingScreenUiState.isApiKeyVisible) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
-                },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = { focusManager.clearFocus() }
-                ),
-                decorationBox = { innerTextField ->
+
+                    HorizontalDivider()
+
+                    // 密钥显示和提交
                     ListItem(
                         headlineContent = {
-                            Box {
-                                if ((!settingScreenUiState.isApiKeyFocused && !settingScreenUiState.isApiKeyVisible) || apiKey.isEmpty()) {
-                                    Text(
-                                        text = stringResource(
-                                            id = if (assistantProvider == AssistantProvider.DEEP_SEEK) {
-                                                R.string.setting_screen_deepseek_api_key_placeholder
-                                            } else {
-                                                R.string.setting_screen_openai_api_key_placeholder
-                                            }
-                                        ),
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
-                                    )
-                                }
-                                innerTextField()
-                            }
+                            Text(
+                                text = stringResource(id = R.string.setting_screen_assistant_api_key_show),
+                                modifier = Modifier.offset(x = (-27).dp)
+                            )
+                        },
+                        leadingContent = {
+                            Checkbox(
+                                checked = settingScreenUiState.isApiKeyVisible,
+                                onCheckedChange = onApiKeyVisibleChange,
+                                modifier = Modifier.offset(x = (-15).dp)
+                            )
                         },
                         trailingContent = {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconToggleButton(
-                                    checked = settingScreenUiState.isApiKeyVisible,
-                                    onCheckedChange = { isVisible ->
-                                        onApiKeyVisibleChange(isVisible)
-                                    },
-                                    enabled = apiKey.isNotEmpty()
-                                ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            id = if (settingScreenUiState.isApiKeyVisible) {
-                                                R.drawable.material_symbols_visibility_off
-                                            } else {
-                                                R.drawable.material_symbols_visibility
-                                            }
-                                        ),
-                                        contentDescription = stringResource(
-                                            id = if (settingScreenUiState.isApiKeyVisible) {
-                                                R.string.setting_screen_assistant_api_key_hide
-                                            } else {
-                                                R.string.setting_screen_assistant_api_key_show
-                                            }
-                                        ),
-                                        tint = if (settingScreenUiState.isApiKeyVisible) {
-                                            MaterialTheme.colorScheme.primary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        }
-                                    )
-                                }
-                                IconButton(
-                                    onClick = {
-                                        onApiKeySubmit(apiKey)
+                            Button(
+                                onClick = {
+                                    onApiKeySubmit(apiKey) {
+                                        submittedApiKey = apiKey
+                                        focusManager.clearFocus()
                                     }
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.material_symbols_arrow_upward),
-                                        contentDescription = stringResource(id = R.string.setting_screen_assistant_api_key_submit)
-                                    )
-                                }
+                                },
+                                enabled = apiKey != submittedApiKey
+                            ) {
+                                Text(text = stringResource(id = R.string.setting_screen_assistant_api_key_submit_button))
                             }
                         },
                         colors = getListItemColors()
                     )
                 }
-            )
+            }
         }
     }
 }
@@ -305,7 +327,7 @@ private fun AssistantSettingsGroupPreview() {
                 savedApiKey = null,
                 settingScreenUiState = SettingScreenUiState(),
                 onAssistantProviderSelected = {},
-                onApiKeySubmit = {},
+                onApiKeySubmit = { _, _ -> },
                 onMenuExpandedChange = {},
                 onApiKeyFocusedChange = {},
                 onApiKeyVisibleChange = {}
@@ -316,7 +338,7 @@ private fun AssistantSettingsGroupPreview() {
                 savedApiKey = "",
                 settingScreenUiState = SettingScreenUiState(),
                 onAssistantProviderSelected = {},
-                onApiKeySubmit = {},
+                onApiKeySubmit = { _, _ -> },
                 onMenuExpandedChange = {},
                 onApiKeyFocusedChange = {},
                 onApiKeyVisibleChange = {}

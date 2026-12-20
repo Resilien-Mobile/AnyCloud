@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
@@ -95,39 +94,38 @@ fun SettingScreen(
         )
         val currentAssistantSelection = assistantSelection
         if (currentAssistantSelection != null) {
-            key(currentAssistantSelection.assistantProvider) {
-                AssistantSettingsGroup(
-                    assistantProvider = currentAssistantSelection.assistantProvider,
-                    savedApiKey = currentAssistantSelection.apiKey,
-                    settingScreenUiState = settingScreenUiState,
-                    onAssistantProviderSelected = { selectedAssistantProvider ->
-                        settingScreenViewModel.syncAssistantProvider(
-                            provider = selectedAssistantProvider
-                        )
-                    },
-                    onApiKeySubmit = { apiKey ->
-                        settingScreenViewModel.syncAssistantApiKey(
-                            provider = currentAssistantSelection.assistantProvider,
-                            apiKey = apiKey
-                        )
-                    },
-                    onMenuExpandedChange = { isExpanded ->
-                        settingScreenViewModel.syncMenuExpanded(
-                            isExpanded = isExpanded
-                        )
-                    },
-                    onApiKeyFocusedChange = { isFocused ->
-                        settingScreenViewModel.syncApiKeyFocused(
-                            isFocused = isFocused
-                        )
-                    },
-                    onApiKeyVisibleChange = { isVisible ->
-                        settingScreenViewModel.syncApiKeyVisible(
-                            isVisible = isVisible
-                        )
-                    }
-                )
-            }
+            AssistantSettingsGroup(
+                assistantProvider = currentAssistantSelection.assistantProvider,
+                savedApiKey = currentAssistantSelection.apiKey,
+                settingScreenUiState = settingScreenUiState,
+                onAssistantProviderSelected = { selectedAssistantProvider ->
+                    settingScreenViewModel.syncAssistantProvider(
+                        provider = selectedAssistantProvider
+                    )
+                },
+                onApiKeySubmit = { apiKey, onComplete ->
+                    settingScreenViewModel.syncAssistantApiKey(
+                        provider = currentAssistantSelection.assistantProvider,
+                        apiKey = apiKey,
+                        onComplete = onComplete
+                    )
+                },
+                onMenuExpandedChange = { isExpanded ->
+                    settingScreenViewModel.syncMenuExpanded(
+                        isExpanded = isExpanded
+                    )
+                },
+                onApiKeyFocusedChange = { isFocused ->
+                    settingScreenViewModel.syncApiKeyFocused(
+                        isFocused = isFocused
+                    )
+                },
+                onApiKeyVisibleChange = { isVisible ->
+                    settingScreenViewModel.syncApiKeyVisible(
+                        isVisible = isVisible
+                    )
+                }
+            )
         }
 
         VerticalSpacer(height = 12.dp)
