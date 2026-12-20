@@ -9,8 +9,9 @@ import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.api.openai.dt
 import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.dto.SceneResponseDto
 import com.baidaidai.anycloud.data.intelligentprompt.model.assistant.AssistantApi
 import com.baidaidai.anycloud.data.intelligentprompt.model.assistant.IntelligentPrompts
-import com.baidaidai.anycloud.data.intelligentprompt.repository.OpenAiConfigRepositoryImpl
+import com.baidaidai.anycloud.data.intelligentprompt.repository.AssistantProvidersRepositoryImpl
 import com.baidaidai.anycloud.domain.intelligentlife.error.IntelligentLifeError
+import com.baidaidai.anycloud.domain.intelligentlife.model.AssistantProvider
 import com.baidaidai.anycloud.domain.intelligentlife.model.SemanticScene
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
@@ -27,7 +28,7 @@ import kotlinx.serialization.json.Json
 @Singleton
 class AssistantApiOpenAi @Inject constructor(
     private val openAiResponsesApi: OpenAiResponsesApi,
-    private val openAiConfigRepositoryImpl: OpenAiConfigRepositoryImpl
+    private val assistantProvidersRepositoryImpl: AssistantProvidersRepositoryImpl
 ) : AssistantApi {
 
     private val json = Json {
@@ -51,8 +52,11 @@ class AssistantApiOpenAi @Inject constructor(
 
         return runSuspendCatching {
 
-            val apiKey = openAiConfigRepositoryImpl.getOpenAiApiKey()?.trim().orEmpty()
-            val model = openAiConfigRepositoryImpl.getOpenAiModel()?.trim().orEmpty()
+            val assistantProviderEntity = assistantProvidersRepositoryImpl.getAssistantProviderEntity(
+                assistantProvider = AssistantProvider.OPEN_AI
+            )
+            val apiKey = assistantProviderEntity?.apiKey?.trim().orEmpty()
+            val model = assistantProviderEntity?.modelName?.trim().orEmpty()
 
             if (apiKey.isEmpty() || model.isBlank()) {
                 return@runSuspendCatching Err(

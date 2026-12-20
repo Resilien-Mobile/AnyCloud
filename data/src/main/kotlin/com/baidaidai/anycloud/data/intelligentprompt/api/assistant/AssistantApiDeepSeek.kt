@@ -10,8 +10,9 @@ import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.api.deepseek.
 import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.dto.SceneResponseDto
 import com.baidaidai.anycloud.data.intelligentprompt.model.assistant.AssistantApi
 import com.baidaidai.anycloud.data.intelligentprompt.model.assistant.IntelligentPrompts
-import com.baidaidai.anycloud.data.intelligentprompt.repository.DeepSeekConfigRepositoryImpl
+import com.baidaidai.anycloud.data.intelligentprompt.repository.AssistantProvidersRepositoryImpl
 import com.baidaidai.anycloud.domain.intelligentlife.error.IntelligentLifeError
+import com.baidaidai.anycloud.domain.intelligentlife.model.AssistantProvider
 import com.baidaidai.anycloud.domain.intelligentlife.model.SemanticScene
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
@@ -28,7 +29,7 @@ import kotlinx.serialization.json.Json
 @Singleton
 class AssistantApiDeepSeek @Inject constructor(
     private val deepSeekResponseApi: DeepSeekResponseApi,
-    private val deepSeekConfigRepositoryImpl: DeepSeekConfigRepositoryImpl
+    private val assistantProvidersRepositoryImpl: AssistantProvidersRepositoryImpl
 ) : AssistantApi {
 
     private val json = Json {
@@ -51,8 +52,11 @@ class AssistantApiDeepSeek @Inject constructor(
 
         return runSuspendCatching {
 
-            val apiKey = deepSeekConfigRepositoryImpl.getDeepSeekApiKey()?.trim().orEmpty()
-            val model = deepSeekConfigRepositoryImpl.getDeepSeekModel()?.trim().orEmpty()
+            val assistantProviderEntity = assistantProvidersRepositoryImpl.getAssistantProviderEntity(
+                assistantProvider = AssistantProvider.DEEP_SEEK
+            )
+            val apiKey = assistantProviderEntity?.apiKey?.trim().orEmpty()
+            val model = assistantProviderEntity?.modelName?.trim().orEmpty()
 
             if (apiKey.isEmpty() || model.isBlank()) {
                 return@runSuspendCatching Err(
