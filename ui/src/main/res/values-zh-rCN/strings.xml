@@ -135,6 +135,12 @@
     <string name="setting_screen_cloud_display_setting_description">避免 OEM 显示应用名称，而是显示剩余任务数量</string>
     <string name="setting_screen_notifications_section_title">通知</string>
     <string name="setting_screen_intelligent_section_title">智能</string>
+    <string name="setting_screen_assistant_provider">提供商</string>
+    <string name="setting_screen_assistant_locally">本地</string>
+    <string name="setting_screen_assistant_api_key_placeholder">点击输入 API 密钥</string>
+    <string name="setting_screen_assistant_api_key_show">显示 API 密钥</string>
+    <string name="setting_screen_assistant_api_key_hide">隐藏 API 密钥</string>
+    <string name="setting_screen_assistant_api_key_submit">保存 API 密钥</string>
     <string name="setting_screen_general_section_title">通用</string>
     <string name="setting_screen_replay_app_intro_title">重新体验 AnyCloud 引导</string>
     <string name="setting_screen_replay_app_intro_description">再次查看欢迎页和权限设置。</string>
