@@ -1,0 +1,42 @@
+package com.baidaidai.anycloud.data.intelligentprompt.database
+
+import androidx.room.RoomDatabase
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.baidaidai.anycloud.domain.intelligentlife.model.AssistantProvider
+
+object AssistantProviderDatabaseCallback : RoomDatabase.Callback() {
+
+    override fun onCreate(
+        db: SupportSQLiteDatabase
+    ) {
+
+        val assistantProviderEntityList = listOf(
+            AssistantProviderEntity(
+                assistantProvider = AssistantProvider.LOCALLY.name,
+                apiKey = null,
+                modelName = "Local"
+            ),
+            AssistantProviderEntity(
+                assistantProvider = AssistantProvider.OPEN_AI.name,
+                apiKey = null,
+                modelName = "gpt-5.4-mini"
+            ),
+            AssistantProviderEntity(
+                assistantProvider = AssistantProvider.DEEP_SEEK.name,
+                apiKey = null,
+                modelName = "deepseek-flash"
+            )
+        )
+        assistantProviderEntityList.forEach { assistantProviderEntity ->
+            db.execSQL(
+                "INSERT INTO AssistantProviderEntity (assistantProvider, apiKey, modelName) VALUES (?, ?, ?)",
+                arrayOf(
+                    assistantProviderEntity.assistantProvider,
+                    assistantProviderEntity.apiKey,
+                    assistantProviderEntity.modelName
+                )
+            )
+        }
+
+    }
+}
