@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.baidaidai.anycloud.ui.R
 import com.baidaidai.anycloud.ui.IntelligentPromptIntroActivity
+import com.baidaidai.anycloud.ui.PurchaseActivity
 import com.baidaidai.anycloud.ui.component.common.VerticalSpacer
 import com.baidaidai.anycloud.ui.component.things.settingScreen.AssistantSettingsGroup
 import com.baidaidai.anycloud.ui.theme.getListItemColors
@@ -185,6 +186,33 @@ fun SettingScreen(
                         Intent().setClassName(
                             context,
                             "com.baidaidai.anycloud.IntroActivity"
+                        )
+                    )
+                }
+        )
+
+        VerticalSpacer(height = 12.dp)
+        ListItem(
+            leadingContent = {
+                Icon(
+                    painter = painterResource(id = R.drawable.material_symbols_shopping_cart),
+                    contentDescription = null
+                )
+            },
+            headlineContent = {
+                Text(text = stringResource(id = R.string.setting_screen_purchase_title))
+            },
+            supportingContent = {
+                Text(text = stringResource(id = R.string.setting_screen_purchase_description))
+            },
+            colors = getListItemColors(),
+            modifier = Modifier
+                .clip(shape = RoundedCornerShape(size = 16.dp))
+                .clickable {
+                    context.startActivity(
+                        Intent(
+                            context,
+                            PurchaseActivity::class.java
                         )
                     )
                 }

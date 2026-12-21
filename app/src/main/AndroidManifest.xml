@@ -43,6 +43,9 @@
         <activity android:name="com.baidaidai.anycloud.ui.ShizukuActivity"/>
         <activity android:name="com.baidaidai.anycloud.ui.PolicyManagerActivity"/>
         <activity
+            android:name="com.baidaidai.anycloud.ui.PurchaseActivity"
+            android:exported="false" />
+        <activity
             android:name="com.baidaidai.anycloud.IntroActivity"
             android:exported="false"
             android:launchMode="singleTask" />
