@@ -269,4 +269,26 @@
     <string name="intelligent_prompt_intro_summary_accuracy_description">识别结果可能不准确，请在使用前核对重要内容。</string>
     <string name="intelligent_prompt_intro_summary_local_title">本地推理</string>
     <string name="intelligent_prompt_intro_summary_local_description">导入的模型将在你的设备上运行。</string>
+    <string name="membership_banner_co_creation_title">共创者</string>
+    <string name="membership_banner_co_creation_description">一起创造更多可能</string>
+    <string name="membership_banner_free">免费</string>
+    <string name="membership_banner_everlasting_title">永携者</string>
+    <string name="membership_banner_everlasting_description">携手同行，探索更多</string>
+    <string name="membership_banner_monthly">按月订阅</string>
+    <string name="purchase_screen_title">会员</string>
+    <string name="purchase_screen_back">返回</string>
+    <string name="purchase_screen_page_description">第 %1$d 页，共 %2$d 页</string>
+    <string name="purchase_screen_benefits">权益</string>
+    <string name="purchase_screen_current_level">您已是</string>
+    <string name="purchase_screen_monthly_price">¥18 / 月</string>
+    <string name="purchase_screen_co_creation_api">自由选择 API 推理接口</string>
+    <string name="purchase_screen_co_creation_model">自由选择本地模型</string>
+    <string name="purchase_screen_co_creation_features">使用所有现有功能</string>
+    <string name="purchase_screen_co_creation_quota">暂无官方 Token 额度</string>
+    <string name="purchase_screen_everlasting_api">享有受支持的 API 额度</string>
+    <string name="purchase_screen_everlasting_model">按需自动下载本地模型</string>
+    <string name="purchase_screen_everlasting_features">包含共创者权益及未来付费功能</string>
+    <string name="purchase_screen_everlasting_policies">更完善的内置策略支持</string>
+    <string name="setting_screen_purchase_title">会员与订阅</string>
+    <string name="setting_screen_purchase_description">查看会员等级和权益</string>
 </resources>
