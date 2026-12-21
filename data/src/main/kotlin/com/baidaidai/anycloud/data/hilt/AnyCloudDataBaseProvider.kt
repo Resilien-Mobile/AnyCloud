@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.baidaidai.anycloud.data.database.AnyCloudDataBase
 import com.baidaidai.anycloud.data.database.migration.Migration1To2
 import com.baidaidai.anycloud.data.database.migration.Migration2To3
+import com.baidaidai.anycloud.data.database.migration.Migration3To4
 import com.baidaidai.anycloud.data.intelligentprompt.database.AssistantProviderDatabaseCallback
 import dagger.Module
 import dagger.Provides
@@ -31,7 +32,8 @@ object AnyCloudDataBaseProvider {
             AssistantProviderDatabaseCallback
         ).addMigrations(
             Migration1To2,
-            Migration2To3
+            Migration2To3,
+            Migration3To4
         ).build()
     }
 
