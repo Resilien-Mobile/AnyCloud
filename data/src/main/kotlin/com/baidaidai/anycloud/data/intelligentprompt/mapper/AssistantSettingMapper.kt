@@ -13,7 +13,9 @@ object AssistantSettingMapper {
         )
         val assistantProviderConfig = AssistantProviderConfig(
             assistantProvider = assistantProvider,
-            apiKey = apiKey
+            apiKey = apiKey,
+            endpoint = endpoint,
+            modelName = modelName
         )
 
 
@@ -22,13 +24,15 @@ object AssistantSettingMapper {
     }
 
     internal fun AssistantProviderConfig.toAssistantProviderEntity(
-        modelName: String
+        modelName: String,
+        endpoint: String?
     ): AssistantProviderEntity {
 
         val assistantProviderEntity = AssistantProviderEntity(
             assistantProvider = assistantProvider.name,
             apiKey = apiKey,
-            modelName = modelName
+            modelName = modelName,
+            endpoint = endpoint
         )
 
         return assistantProviderEntity

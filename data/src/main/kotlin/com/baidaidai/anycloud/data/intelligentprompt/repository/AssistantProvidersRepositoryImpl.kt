@@ -32,7 +32,8 @@ class AssistantProvidersRepositoryImpl @Inject constructor(
             )
         )
         val assistantProviderEntity = assistantProviderConfig.toAssistantProviderEntity(
-            modelName = existingAssistantProviderEntity.modelName
+            modelName = assistantProviderConfig.modelName ?: existingAssistantProviderEntity.modelName,
+            endpoint = assistantProviderConfig.endpoint ?: existingAssistantProviderEntity.endpoint
         )
 
         assistantProviderDao.syncAssistantProviderEntity(

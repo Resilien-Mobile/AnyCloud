@@ -11,12 +11,16 @@ class SyncAssistantProviderConfigUseCase @Inject constructor(
 
     suspend operator fun invoke(
         assistantProvider: AssistantProvider,
-        apiKey: String
+        apiKey: String,
+        endpoint: String? = null,
+        modelName: String? = null
     ) {
 
         val assistantProviderConfig = AssistantProviderConfig(
             assistantProvider = assistantProvider,
-            apiKey = apiKey
+            apiKey = apiKey,
+            endpoint = endpoint,
+            modelName = modelName
         )
         assistantProvidersRepositoryImpl.syncAssistantProviderConfig(
             assistantProviderConfig = assistantProviderConfig
