@@ -291,4 +291,7 @@
     <string name="purchase_screen_everlasting_policies">更完善的内置策略支持</string>
     <string name="setting_screen_purchase_title">会员与订阅</string>
     <string name="setting_screen_purchase_description">查看会员等级和权益</string>
+    <string name="setting_screen_assistant_custom">自定义</string>
+    <string name="setting_screen_assistant_endpoint_placeholder">推理端点</string>
+    <string name="setting_screen_assistant_model_placeholder">模型名称</string>
 </resources>

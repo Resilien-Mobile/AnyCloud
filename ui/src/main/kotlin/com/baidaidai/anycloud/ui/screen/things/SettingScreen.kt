@@ -98,16 +98,20 @@ fun SettingScreen(
             AssistantSettingsGroup(
                 assistantProvider = currentAssistantSelection.assistantProvider,
                 savedApiKey = currentAssistantSelection.apiKey,
+                savedAssistantEndpoint = currentAssistantSelection.endpoint,
+                savedAssistantModelName = currentAssistantSelection.modelName,
                 settingScreenUiState = settingScreenUiState,
                 onAssistantProviderSelected = { selectedAssistantProvider ->
                     settingScreenViewModel.syncAssistantProvider(
                         provider = selectedAssistantProvider
                     )
                 },
-                onApiKeySubmit = { apiKey, onComplete ->
-                    settingScreenViewModel.syncAssistantApiKey(
-                        provider = currentAssistantSelection.assistantProvider,
+                onAssistantConfigSubmit = { apiKey, endpoint, modelName, onComplete ->
+                    settingScreenViewModel.syncAssistantProviderConfig(
+                        assistantProvider = currentAssistantSelection.assistantProvider,
                         apiKey = apiKey,
+                        endpoint = endpoint,
+                        modelName = modelName,
                         onComplete = onComplete
                     )
                 },

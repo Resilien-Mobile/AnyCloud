@@ -295,4 +295,7 @@
     <string name="purchase_screen_everlasting_policies">Enhanced support for built-in policies</string>
     <string name="setting_screen_purchase_title">Membership and subscription</string>
     <string name="setting_screen_purchase_description">View membership levels and benefits</string>
+    <string name="setting_screen_assistant_custom">Custom</string>
+    <string name="setting_screen_assistant_endpoint_placeholder">Inference endpoint</string>
+    <string name="setting_screen_assistant_model_placeholder">Model name</string>
 </resources>

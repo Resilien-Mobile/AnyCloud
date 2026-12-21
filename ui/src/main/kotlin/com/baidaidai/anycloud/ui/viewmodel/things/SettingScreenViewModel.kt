@@ -73,17 +73,21 @@ class SettingScreenViewModel @Inject constructor(
 
     }
 
-    // 密钥
-    fun syncAssistantApiKey(
-        provider: AssistantProvider,
+    // 提供商配置
+    fun syncAssistantProviderConfig(
+        assistantProvider: AssistantProvider,
         apiKey: String,
+        endpoint: String?,
+        modelName: String?,
         onComplete: () -> Unit = {}
     ) {
 
         viewModelScope.launch {
             syncAssistantProviderConfigUseCase(
-                assistantProvider = provider,
-                apiKey = apiKey
+                assistantProvider = assistantProvider,
+                apiKey = apiKey,
+                endpoint = endpoint,
+                modelName = modelName
             )
             onComplete()
         }
