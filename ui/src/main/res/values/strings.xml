@@ -273,4 +273,26 @@
     <string name="intelligent_prompt_intro_summary_accuracy_description">Recognition may be inaccurate. Review important details before relying on them.</string>
     <string name="intelligent_prompt_intro_summary_local_title">Local inference</string>
     <string name="intelligent_prompt_intro_summary_local_description">The imported model runs on your device.</string>
+    <string name="membership_banner_co_creation_title">Co-creator</string>
+    <string name="membership_banner_co_creation_description">Create together</string>
+    <string name="membership_banner_free">Free</string>
+    <string name="membership_banner_everlasting_title">Everlasting</string>
+    <string name="membership_banner_everlasting_description">Go further together</string>
+    <string name="membership_banner_monthly">Monthly subscription</string>
+    <string name="purchase_screen_title">Membership</string>
+    <string name="purchase_screen_back">Back</string>
+    <string name="purchase_screen_page_description">Page %1$d of %2$d</string>
+    <string name="purchase_screen_benefits">Benefits</string>
+    <string name="purchase_screen_current_level">Your current level</string>
+    <string name="purchase_screen_monthly_price">¥18 / month</string>
+    <string name="purchase_screen_co_creation_api">Choose your own API provider</string>
+    <string name="purchase_screen_co_creation_model">Choose your own local model</string>
+    <string name="purchase_screen_co_creation_features">All current features</string>
+    <string name="purchase_screen_co_creation_quota">No included official token allowance</string>
+    <string name="purchase_screen_everlasting_api">Included allowance for supported APIs</string>
+    <string name="purchase_screen_everlasting_model">Optional automatic local model downloads</string>
+    <string name="purchase_screen_everlasting_features">All Co-creator benefits and future paid features</string>
+    <string name="purchase_screen_everlasting_policies">Enhanced support for built-in policies</string>
+    <string name="setting_screen_purchase_title">Membership and subscription</string>
+    <string name="setting_screen_purchase_description">View membership levels and benefits</string>
 </resources>
