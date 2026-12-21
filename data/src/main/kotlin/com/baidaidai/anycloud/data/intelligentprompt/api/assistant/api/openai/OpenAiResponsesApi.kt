@@ -25,12 +25,13 @@ class OpenAiResponsesApi @Inject constructor(
     }
 
     suspend fun fetchResponse(
+        endpoint: String = "https://api.openai.com/v1/responses",
         apiKey: String,
         request: OpenAiResponseRequestDto
     ): OpenAiResponseDto {
 
         val response = httpClient.post(
-            urlString = "https://api.openai.com/v1/responses"
+            urlString = endpoint
         ) {
             expectSuccess = true
             contentType(

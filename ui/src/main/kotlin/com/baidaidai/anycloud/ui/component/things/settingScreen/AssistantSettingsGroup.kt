@@ -68,18 +68,60 @@ import com.baidaidai.anycloud.ui.viewmodel.things.SettingScreenUiState
 fun AssistantSettingsGroup(
     assistantProvider: AssistantProvider,
     savedApiKey: String?,
+    savedAssistantEndpoint: String?,
+    savedAssistantModelName: String?,
     settingScreenUiState: SettingScreenUiState,
     onAssistantProviderSelected: (AssistantProvider) -> Unit,
-    onApiKeySubmit: (String, () -> Unit) -> Unit,
+    onAssistantConfigSubmit: (String, String?, String?, () -> Unit) -> Unit,
     onMenuExpandedChange: (Boolean) -> Unit,
     onApiKeyFocusedChange: (Boolean) -> Unit,
     onApiKeyVisibleChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
 
-    // 密钥草稿
+    // 配置草稿与已提交的值
     var apiKey by remember(assistantProvider) { mutableStateOf(savedApiKey.orEmpty()) }
     var submittedApiKey by remember(assistantProvider) { mutableStateOf(savedApiKey.orEmpty()) }
+    var assistantEndpoint by remember(assistantProvider) { mutableStateOf(savedAssistantEndpoint.orEmpty()) }
+    var submittedAssistantEndpoint by remember(assistantProvider) { mutableStateOf(savedAssistantEndpoint.orEmpty()) }
+    var assistantModelName by remember(assistantProvider) { mutableStateOf(savedAssistantModelName.orEmpty()) }
+    var submittedAssistantModelName by remember(assistantProvider) { mutableStateOf(savedAssistantModelName.orEmpty()) }
+    val isCustomAssistantProvider = assistantProvider == AssistantProvider.CUSTOM
+
+    /**
+     * 判断提交按钮是否可以使用。
+     *
+     * 密钥变化时允许提交；自定义提供商还会检查端点和模型名称。
+     * 所有相关字段均未变化时，不允许重复提交。
+     *
+     * @return 有未提交的配置变化时返回 `true`，否则返回 `false`。
+     */
+    fun canSubmitButtonUse(): Boolean {
+
+        // 所有提供商的密钥发生变化时，都允许提交。
+        if (apiKey != submittedApiKey) {
+            return true
+        }
+
+        // 非自定义提供商只需比较密钥，无需检查端点和模型名称。
+        if (!isCustomAssistantProvider) {
+            return false
+        }
+
+        // 自定义提供商的端点发生变化时，允许提交。
+        if (assistantEndpoint != submittedAssistantEndpoint) {
+            return true
+        }
+
+        // 自定义提供商的模型名称发生变化时，允许提交。
+        if (assistantModelName != submittedAssistantModelName) {
+            return true
+        }
+
+        // 相关字段均未变化，无需重复提交。
+        return false
+
+    }
 
     // 测量与菜单定位
     var providerHeight by remember { mutableIntStateOf(0) }
@@ -110,7 +152,8 @@ fun AssistantSettingsGroup(
     val assistantProviderNameMap = mapOf(
         AssistantProvider.LOCALLY to locallyLabel,
         AssistantProvider.OPEN_AI to "OpenAI",
-        AssistantProvider.DEEP_SEEK to "DeepSeek"
+        AssistantProvider.DEEP_SEEK to "DeepSeek",
+        AssistantProvider.CUSTOM to stringResource(id = R.string.setting_screen_assistant_custom)
     )
     val assistantProviderName = assistantProviderNameMap.getValue(
         key = assistantProvider
@@ -222,6 +265,17 @@ fun AssistantSettingsGroup(
                         )
                         .background(color = getListItemColors().containerColor)
                 ) {
+                    if (isCustomAssistantProvider) {
+                        AssistantSettingsInputField(
+                            value = assistantEndpoint,
+                            onValueChange = { value -> assistantEndpoint = value },
+                            placeholder = stringResource(id = R.string.setting_screen_assistant_endpoint_placeholder),
+                            keyboardType = KeyboardType.Uri,
+                            modifier = Modifier.heightIn(min = providerHeightDp)
+                        )
+                        HorizontalDivider()
+                    }
+
                     BasicTextField(
                         value = if (settingScreenUiState.isApiKeyFocused || settingScreenUiState.isApiKeyVisible) apiKey else "",
                         onValueChange = { value ->
@@ -280,6 +334,17 @@ fun AssistantSettingsGroup(
 
                     HorizontalDivider()
 
+                    if (isCustomAssistantProvider) {
+                        AssistantSettingsInputField(
+                            value = assistantModelName,
+                            onValueChange = { value -> assistantModelName = value },
+                            placeholder = stringResource(id = R.string.setting_screen_assistant_model_placeholder),
+                            keyboardType = KeyboardType.Text,
+                            modifier = Modifier.heightIn(min = providerHeightDp)
+                        )
+                        HorizontalDivider()
+                    }
+
                     // 密钥显示和提交
                     ListItem(
                         headlineContent = {
@@ -298,12 +363,22 @@ fun AssistantSettingsGroup(
                         trailingContent = {
                             Button(
                                 onClick = {
-                                    onApiKeySubmit(apiKey) {
-                                        submittedApiKey = apiKey
+                                    // 保存提交时的快照，避免异步保存期间继续编辑导致已提交状态错误。
+                                    val submittedKey = apiKey
+                                    val submittedEndpoint = assistantEndpoint
+                                    val submittedModel = assistantModelName
+                                    onAssistantConfigSubmit(
+                                        submittedKey,
+                                        if (isCustomAssistantProvider) submittedEndpoint else null,
+                                        if (isCustomAssistantProvider) submittedModel else null
+                                    ) {
+                                        submittedApiKey = submittedKey
+                                        submittedAssistantEndpoint = submittedEndpoint
+                                        submittedAssistantModelName = submittedModel
                                         focusManager.clearFocus()
                                     }
                                 },
-                                enabled = apiKey != submittedApiKey
+                                enabled = canSubmitButtonUse()
                             ) {
                                 Text(text = stringResource(id = R.string.setting_screen_assistant_api_key_submit_button))
                             }
@@ -316,6 +391,57 @@ fun AssistantSettingsGroup(
     }
 }
 
+@Composable
+private fun AssistantSettingsInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    keyboardType: KeyboardType,
+    modifier: Modifier = Modifier
+) {
+
+    val focusManager = LocalFocusManager.current
+    BasicTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = placeholder
+            },
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        cursorBrush = SolidColor(value = MaterialTheme.colorScheme.primary),
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboardType,
+            imeAction = ImeAction.Done
+        ),
+        keyboardActions = KeyboardActions(
+            onDone = { focusManager.clearFocus() }
+        ),
+        decorationBox = { innerTextField ->
+            ListItem(
+                headlineContent = {
+                    Box {
+                        if (value.isEmpty()) {
+                            Text(
+                                text = placeholder,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
+                            )
+                        }
+                        innerTextField()
+                    }
+                },
+                colors = getListItemColors()
+            )
+        }
+    )
+
+}
+
 @PreviewLightDark
 @Composable
 private fun AssistantSettingsGroupPreview() {
@@ -325,9 +451,11 @@ private fun AssistantSettingsGroupPreview() {
             AssistantSettingsGroup(
                 assistantProvider = AssistantProvider.LOCALLY,
                 savedApiKey = null,
+                savedAssistantEndpoint = null,
+                savedAssistantModelName = null,
                 settingScreenUiState = SettingScreenUiState(),
                 onAssistantProviderSelected = {},
-                onApiKeySubmit = { _, _ -> },
+                onAssistantConfigSubmit = { _, _, _, _ -> },
                 onMenuExpandedChange = {},
                 onApiKeyFocusedChange = {},
                 onApiKeyVisibleChange = {}
@@ -336,14 +464,37 @@ private fun AssistantSettingsGroupPreview() {
             AssistantSettingsGroup(
                 assistantProvider = AssistantProvider.DEEP_SEEK,
                 savedApiKey = "",
+                savedAssistantEndpoint = null,
+                savedAssistantModelName = null,
                 settingScreenUiState = SettingScreenUiState(),
                 onAssistantProviderSelected = {},
-                onApiKeySubmit = { _, _ -> },
+                onAssistantConfigSubmit = { _, _, _, _ -> },
                 onMenuExpandedChange = {},
                 onApiKeyFocusedChange = {},
                 onApiKeyVisibleChange = {}
             )
         }
+    }
+
+}
+
+@PreviewLightDark
+@Composable
+private fun CustomAssistantSettingsGroupPreview() {
+
+    AnyCloudTheme {
+        AssistantSettingsGroup(
+            assistantProvider = AssistantProvider.CUSTOM,
+            savedApiKey = "",
+            savedAssistantEndpoint = null,
+            savedAssistantModelName = null,
+            settingScreenUiState = SettingScreenUiState(),
+            onAssistantProviderSelected = {},
+            onAssistantConfigSubmit = { _, _, _, _ -> },
+            onMenuExpandedChange = {},
+            onApiKeyFocusedChange = {},
+            onApiKeyVisibleChange = {}
+        )
     }
 
 }

@@ -8,5 +8,6 @@ data class AssistantProviderEntity(
     @PrimaryKey
     val assistantProvider: String,
     val apiKey: String?,
-    val modelName: String
+    val modelName: String,
+    val endpoint: String? = null
 )
