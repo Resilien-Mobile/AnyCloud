@@ -1,6 +1,7 @@
 package com.baidaidai.anycloud.data.intelligentprompt.module
 
 import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.AssistantApiDeepSeek
+import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.AssistantApiCustomOpenAi
 import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.AssistantApiLocally
 import com.baidaidai.anycloud.data.intelligentprompt.api.assistant.AssistantApiOpenAi
 import com.baidaidai.anycloud.data.intelligentprompt.model.assistant.AssistantApi
@@ -26,7 +27,8 @@ object ProvideAssistantApiModule {
         settings: SettingRepositoryImpl,
         locally: Provider<AssistantApiLocally>,
         openAi: Provider<AssistantApiOpenAi>,
-        deepSeek: Provider<AssistantApiDeepSeek>
+        deepSeek: Provider<AssistantApiDeepSeek>,
+        customOpenAi: Provider<AssistantApiCustomOpenAi>
     ): AssistantApi = object : AssistantApi {
 
         override suspend fun resolveScene(
@@ -38,6 +40,7 @@ object ProvideAssistantApiModule {
                 AssistantProvider.LOCALLY -> locally.get()
                 AssistantProvider.OPEN_AI -> openAi.get()
                 AssistantProvider.DEEP_SEEK -> deepSeek.get()
+                AssistantProvider.CUSTOM -> customOpenAi.get()
             }.resolveScene(
                 prompt = prompt
             )

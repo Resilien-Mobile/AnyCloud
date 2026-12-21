@@ -25,15 +25,21 @@ object AssistantProviderDatabaseCallback : RoomDatabase.Callback() {
                 assistantProvider = AssistantProvider.DEEP_SEEK.name,
                 apiKey = null,
                 modelName = "deepseek-flash"
+            ),
+            AssistantProviderEntity(
+                assistantProvider = AssistantProvider.CUSTOM.name,
+                apiKey = null,
+                modelName = ""
             )
         )
         assistantProviderEntityList.forEach { assistantProviderEntity ->
             db.execSQL(
-                "INSERT INTO AssistantProviderEntity (assistantProvider, apiKey, modelName) VALUES (?, ?, ?)",
+                "INSERT INTO AssistantProviderEntity (assistantProvider, apiKey, modelName, endpoint) VALUES (?, ?, ?, ?)",
                 arrayOf(
                     assistantProviderEntity.assistantProvider,
                     assistantProviderEntity.apiKey,
-                    assistantProviderEntity.modelName
+                    assistantProviderEntity.modelName,
+                    assistantProviderEntity.endpoint
                 )
             )
         }
